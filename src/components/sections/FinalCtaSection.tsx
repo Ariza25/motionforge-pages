@@ -69,7 +69,7 @@ export function FinalCtaSection({ config, onOpenModal, compact = false }: FinalC
       </section>
 
       <footer
-        className="border-t pb-24 pt-10 text-xs sm:pb-24"
+        className="border-t pb-12 pt-10 text-xs"
         style={{
           borderColor: 'var(--mf-border)',
           color: 'var(--mf-text-muted)',

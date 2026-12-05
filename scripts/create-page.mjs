@@ -7,9 +7,7 @@ const rootDir = path.resolve(__dirname, '..');
 const presetsDir = path.join(rootDir, 'src', 'presets');
 
 const BASE_TEMPLATES = {
-  'aura-studio': { file: 'auraStudio.ts', exportName: 'auraStudioPreset' },
-  'lumiere-atelier': { file: 'lumiereAtelier.ts', exportName: 'lumiereAtelierPreset' },
-  'rafael-minisite': { file: 'rafaelMiniSite.ts', exportName: 'rafaelMiniSitePreset' },
+  'vertice-mobile': { file: 'verticeMobile.ts', exportName: 'verticeMobilePreset' },
 };
 
 function parseArgs(argv) {
@@ -31,7 +29,7 @@ function parseArgs(argv) {
 
   return {
     name: args.name || positional[0] || process.env.npm_config_name,
-    base: args.base || positional[1] || process.env.npm_config_base || 'aura-studio',
+    base: args.base || positional[1] || process.env.npm_config_base || 'vertice-mobile',
     niche: args.niche || positional[2] || process.env.npm_config_niche || 'Negócio Local',
     slug: args.slug || positional[3] || process.env.npm_config_slug,
     help: Boolean(args.help),

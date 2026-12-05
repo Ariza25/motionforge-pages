@@ -6,13 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       preset:
-        description: 'Slug do preset padrão (ex.: aura-studio, lumiere-atelier, rafael-minisite)'
+        description: 'Slug do preset padrão (ex.: vertice-mobile)'
         required: false
-        default: 'aura-studio'
-      show_studio_bar:
-        description: 'Exibir barra de troca de padrões? (true = catálogo / false = site único)'
-        required: false
-        default: 'true'
+        default: 'vertice-mobile'
 
 permissions:
   contents: read
@@ -42,8 +38,7 @@ jobs:
       - name: Build static site
         env:
           VITE_BASE_PATH: './'
-          VITE_DEFAULT_PRESET: ${{ inputs.preset || vars.VITE_DEFAULT_PRESET || 'aura-studio' }}
-          VITE_SHOW_STUDIO_BAR: ${{ inputs.show_studio_bar || vars.VITE_SHOW_STUDIO_BAR || 'true' }}
+          VITE_DEFAULT_PRESET: ${{ inputs.preset || vars.VITE_DEFAULT_PRESET || 'vertice-mobile' }}
         run: npm run build
 
       - name: Upload Pages artifact

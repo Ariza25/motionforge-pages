@@ -1,13 +1,9 @@
 import type { SiteConfig } from '@/types/siteConfig';
-import { auraStudioPreset } from './auraStudio';
-import { lumiereAtelierPreset } from './lumiereAtelier';
-import { rafaelMiniSitePreset } from './rafaelMiniSite';
+import { verticeMobilePreset } from './verticeMobile';
 // @PRESETS_IMPORTS
 
 export const SITE_PRESETS: SiteConfig[] = [
-  auraStudioPreset,
-  lumiereAtelierPreset,
-  rafaelMiniSitePreset,
+  verticeMobilePreset,
   // @PRESETS_LIST
 ];
 

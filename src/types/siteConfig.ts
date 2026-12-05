@@ -1,7 +1,7 @@
-export type LayoutMode = 'landing' | 'minisite';
+export type LayoutMode = 'landing';
 export type MotionPreset = 'kinetic' | 'editorial' | 'snappy';
 export type TypographyPreset = 'sans-tech' | 'editorial-serif' | 'geometric-bold';
-export type SceneArchetype = 'spatial-monolith' | 'botanical-prism' | 'architect-cube';
+export type SceneArchetype = 'smartphone-pro';
 
 export type IconName =
   | 'sparkles'
@@ -44,7 +44,6 @@ export interface BrandConfig {
   name: string;
   mark: string;
   tagline: string;
-  role?: string;
   location?: string;
   availabilityText?: string;
   whatsappNumber?: string;
@@ -55,6 +54,16 @@ export interface BrandConfig {
 export interface NavLink {
   label: string;
   href: string;
+}
+
+export interface DeviceFinishOption {
+  id: string;
+  name: string;
+  swatch: string;
+  frameColor: string;
+  backColor: string;
+  accentColor: string;
+  screenGlow: string;
 }
 
 export interface ScrollytellingChapter {
@@ -74,7 +83,7 @@ export interface ScrollytellingChapter {
 export interface Immersive3DConfig {
   enabled: boolean;
   archetype: SceneArchetype;
-  /** Opcional: passe './models/produto.glb' para substituir a escultura procedural por qualquer modelo 3D (Blender/Spline) */
+  /** Opcional: passe './models/celular.glb' para trocar o smartphone procedural por um modelo .GLB do Blender */
   modelUrl?: string;
   primaryColor: string;
   secondaryColor: string;
@@ -84,6 +93,7 @@ export interface Immersive3DConfig {
   rimLightColor: string;
   particleColor: string;
   scrollHint: string;
+  finishes: DeviceFinishOption[];
   chapters: [
     ScrollytellingChapter,
     ScrollytellingChapter,
@@ -130,6 +140,33 @@ export interface MetricItem {
   detail: string;
 }
 
+export interface CatalogProduct {
+  id: string;
+  category: 'lacrado' | 'seminovo';
+  brand: string;
+  name: string;
+  badge?: string;
+  featured?: boolean;
+  finishHint: string;
+  swatchColors: string[];
+  storageOptions: string[];
+  pricePix: string;
+  priceInstallment: string;
+  highlights: string[];
+}
+
+export interface CatalogConfig {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  categoryLabels: {
+    lacrado: string;
+    seminovo: string;
+  };
+  products: CatalogProduct[];
+}
+
 export interface BentoFeature {
   id: string;
   icon: IconName;
@@ -148,18 +185,6 @@ export interface ProcessStep {
   deliverable: string;
 }
 
-export interface PricingTier {
-  id: string;
-  name: string;
-  badge?: string;
-  description: string;
-  priceMonthly: string;
-  priceOneTime: string;
-  featured?: boolean;
-  ctaLabel: string;
-  features: string[];
-}
-
 export interface TestimonialItem {
   quote: string;
   author: string;
@@ -171,27 +196,6 @@ export interface TestimonialItem {
 export interface FaqItem {
   question: string;
   answer: string;
-}
-
-export interface MiniSiteActionCard {
-  id: string;
-  icon: IconName;
-  title: string;
-  subtitle: string;
-  badge?: string;
-  featured?: boolean;
-  action: 'modal' | 'link';
-  href?: string;
-}
-
-export interface MiniSiteProject {
-  id: string;
-  category: string;
-  title: string;
-  metric: string;
-  summary: string;
-  gradientFrom: string;
-  gradientTo: string;
 }
 
 export interface SiteConfig {
@@ -208,10 +212,11 @@ export interface SiteConfig {
   };
   brand: BrandConfig;
   navigation: NavLink[];
-  immersive3D?: Immersive3DConfig;
+  immersive3D: Immersive3DConfig;
   hero: HeroConfig;
   marquee?: MarqueeConfig;
   metrics: MetricItem[];
+  catalog: CatalogConfig;
   bento?: {
     id: string;
     eyebrow: string;
@@ -226,25 +231,11 @@ export interface SiteConfig {
     subtitle: string;
     steps: ProcessStep[];
   };
-  pricing?: {
-    id: string;
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    billingToggleLabels: [string, string];
-    tiers: PricingTier[];
-  };
   testimonials?: {
     id: string;
     eyebrow: string;
     title: string;
     items: TestimonialItem[];
-  };
-  miniSite?: {
-    bio: string;
-    actions: MiniSiteActionCard[];
-    projectsTitle: string;
-    projects: MiniSiteProject[];
   };
   faq: {
     id: string;

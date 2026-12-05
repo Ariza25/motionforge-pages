@@ -44,8 +44,12 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
   const [service, setService] = useState(
     preselectedService || config.modal.serviceOptions[0] || ''
   );
-  const [notes, setNotes] = useState('');
+  const [tradeInModel, setTradeInModel] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const options = preselectedService && !config.modal.serviceOptions.includes(preselectedService)
+    ? [preselectedService, ...config.modal.serviceOptions]
+    : config.modal.serviceOptions;
 
   useEffect(() => {
     setService(preselectedService || config.modal.serviceOptions[0] || '');
@@ -88,7 +92,6 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Native cancel interception for smooth top-layer exit + closedby fallback
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -108,7 +111,6 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
     dialog.addEventListener('close', handleClose);
     dialog.addEventListener('cancel', handleCancel);
 
-    // Fallback light-dismiss when native closedby="any" is unsupported (e.g., Safari)
     let cleanupOutside: (() => void) | undefined;
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       let pressedOutside = false;
@@ -148,7 +150,9 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
   const buildWhatsAppUrl = () => {
     const cleanPhone = (config.brand.whatsappNumber || '5511999999999').replace(/\D/g, '');
     const text = encodeURIComponent(
-      `Olá ${config.brand.name}! Sou ${name || 'cliente interessado'}.\nInteresse: ${service}\nContato: ${contact}\n${notes ? `Detalhes: ${notes}` : ''}`
+      `Olá ${config.brand.name}! Sou ${name || 'cliente'}.\nAparelho de interesse: ${service}\nWhatsApp: ${contact}${
+        tradeInModel ? `\nAparelho na troca (Trade-In): ${tradeInModel}` : ''
+      }`
     );
     return `https://wa.me/${cleanPhone}?text=${text}`;
   };
@@ -209,9 +213,10 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
                 aria-hidden="true"
               />
               <div className="text-sm">
-                <p className="font-semibold">Resumo pronto para atendimento:</p>
+                <p className="font-semibold">Cotação pronta para envio:</p>
                 <p className="mt-1 opacity-85">
-                  {name} · {service} · {contact}
+                  {name} · {service}
+                  {tradeInModel ? ` · Troca: ${tradeInModel}` : ''}
                 </p>
               </div>
             </div>
@@ -228,7 +233,7 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
                 }}
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Continuar no WhatsApp
+                Finalizar no WhatsApp
               </a>
               <button
                 type="button"
@@ -239,44 +244,44 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
                   color: 'var(--mf-text)',
                 }}
               >
-                Concluir
+                Fechar
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="mf-lead-name" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                Seu nome
-              </label>
-              <input
-                id="mf-lead-name"
-                type="text"
-                required
-                autoFocus
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex.: Mariana Silva"
-                className="mt-1.5 w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors"
-                style={{
-                  borderColor: 'var(--mf-border)',
-                  backgroundColor: 'var(--mf-surface)',
-                  color: 'var(--mf-text)',
-                }}
-              />
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
+                <label htmlFor="mf-lead-name" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                  Seu nome
+                </label>
+                <input
+                  id="mf-lead-name"
+                  type="text"
+                  required
+                  autoFocus
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex.: Lucas Ferreira"
+                  className="mt-1.5 w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors"
+                  style={{
+                    borderColor: 'var(--mf-border)',
+                    backgroundColor: 'var(--mf-surface)',
+                    color: 'var(--mf-text)',
+                  }}
+                />
+              </div>
+
+              <div>
                 <label htmlFor="mf-lead-contact" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                  WhatsApp ou E-mail
+                  WhatsApp
                 </label>
                 <input
                   id="mf-lead-contact"
-                  type="text"
+                  type="tel"
                   required
-                  autoComplete="email"
+                  autoComplete="tel"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="(11) 99999-9999"
@@ -288,42 +293,42 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
                   }}
                 />
               </div>
-
-              <div>
-                <label htmlFor="mf-lead-service" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                  Objetivo / Plano
-                </label>
-                <select
-                  id="mf-lead-service"
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border px-3.5 py-3 text-sm outline-none transition-colors"
-                  style={{
-                    borderColor: 'var(--mf-border)',
-                    backgroundColor: 'var(--mf-surface)',
-                    color: 'var(--mf-text)',
-                  }}
-                >
-                  {config.modal.serviceOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
 
             <div>
-              <label htmlFor="mf-lead-notes" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                Briefing rápido (opcional)
+              <label htmlFor="mf-lead-service" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                Aparelho de interesse
               </label>
-              <textarea
-                id="mf-lead-notes"
-                rows={3}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Conte rapidamente o prazo ou diferencial do seu projeto..."
-                className="mt-1.5 w-full resize-none rounded-xl border px-4 py-3 text-sm outline-none transition-colors"
+              <select
+                id="mf-lead-service"
+                value={service}
+                onChange={(e) => setService(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border px-3.5 py-3 text-sm outline-none transition-colors"
+                style={{
+                  borderColor: 'var(--mf-border)',
+                  backgroundColor: 'var(--mf-surface)',
+                  color: 'var(--mf-text)',
+                }}
+              >
+                {options.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="mf-lead-tradein" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                Vai dar celular usado na troca? (opcional)
+              </label>
+              <input
+                id="mf-lead-tradein"
+                type="text"
+                value={tradeInModel}
+                onChange={(e) => setTradeInModel(e.target.value)}
+                placeholder="Ex.: iPhone 14 Pro 256GB · Bateria 89%"
+                className="mt-1.5 w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors"
                 style={{
                   borderColor: 'var(--mf-border)',
                   backgroundColor: 'var(--mf-surface)',

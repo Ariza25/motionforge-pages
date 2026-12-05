@@ -1,41 +1,39 @@
 ---
 name: landing-page-factory
 description: >-
-  Cria novas Landing Pages Imersivas (Scrollytelling 3D / Apple-style / Awwwards) e Mini-Sites 3D
+  Cria e personaliza Landing Pages Imersivas (Scrollytelling 3D / Apple-style / Awwwards)
   comerciais no motor MotionForge Pages. Ative quando o usuário pedir para criar uma nova página,
-  mini-site, cena 3D, integrar um modelo .GLB ou personalizar visual/copy/animações para um cliente.
+  adaptar a loja 3D para outro cliente, integrar um modelo .GLB ou personalizar visual/copy/catálogo.
 ---
 
-# Landing Page Factory — Scrollytelling 3D & Immersive Web (MotionForge Pages)
+# Landing Page Factory — Scrollytelling 3D (MotionForge Pages)
 
-Este workspace é uma fábrica modular e comercializável (100% MIT/ISC) de **Landing Pages Imersivas com Scrollytelling 3D (estilo Apple / Awwwards)** e **Mini-Sites 3D**.
+Este workspace contém uma landing page comercial **Scrollytelling 3D estilo Apple/Awwwards** (100% MIT/ISC) baseada em **React 19 + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` & `@react-three/drei`) + Motion + Lenis**.
 
-## 1. Fluxo Obrigatório para Criar uma Nova Página de Cliente
+## 1. Personalizar ou Clonar para um Novo Cliente
 
-1. **Escolher o arquétipo visual (`base`) e a escultura 3D (`immersive3D.archetype`)**:
-   - **SaaS / Hardware / Tecnologia / Infoproduto Dark Apple-Style** → `aura-studio` (`archetype: 'spatial-monolith'`, `motionPreset: 'kinetic'`, `typography: 'sans-tech'`)
-   - **Clínica / Cosméticos / Arquitetura / Serviços Luxo Light Editorial** → `lumiere-atelier` (`archetype: 'botanical-prism'`, `motionPreset: 'editorial'`, `typography: 'editorial-serif'`)
-   - **Profissional Liberal / Portfólio / Mini-Site 3D Compacto** → `rafael-minisite` (`archetype: 'architect-cube'`, `layoutMode: 'minisite'`, `motionPreset: 'snappy'`)
-
-2. **Gerar o arquivo de preset via CLI**:
+1. **Clonar o preset base via CLI**:
    ```powershell
-   node scripts/create-page.mjs --name="Nome da Marca" --base=aura-studio --niche="Nicho"
+   node scripts/create-page.mjs --name="Nome da Loja" --base=vertice-mobile --niche="Apple & Flagships"
    ```
+2. **Editar `src/presets/<slug>.ts`**:
+   - Atualizar `brand` (`name`, `mark`, `whatsappNumber`, `location`, `instagramHandle`), `theme` e `seo`.
+   - Configurar `immersive3D.finishes` (cores de titânio/acabamento que alternam ao vivo no smartphone 3D) e os **4 atos** (`01 Abertura`, `02 Câmeras Pro`, `03 Exploded View`, `04 Conversão`).
+   - Opcional: para exibir um modelo `.glb` próprio (Blender/Spline), coloque o arquivo em `public/models/produto.glb` e defina `immersive3D.modelUrl: './models/produto.glb'`.
+   - Atualizar `catalog.products` (`lacrado` e `seminovo`), `bento`, `process`, `testimonials`, `faq` e `modal`.
 
-3. **Personalizar a Narrativa 3D (4 Atos) e Identidade em `src/presets/<slug>.ts`**:
-   - **Ato 1 (`align: 'center'`)**: Abertura monumental com headline forte e `highlightWord`.
-   - **Ato 2 (`align: 'right'`)**: Câmera orbita para a direita enquadrando o objeto 3D à esquerda; destacar qualidade/materiais + métrica.
-   - **Ato 3 (`align: 'left'`)**: Assinatura **Exploded View** (as camadas 3D se separam no espaço enquanto o texto entra à esquerda com chips técnicos).
-   - **Ato 4 (`align: 'center'`)**: Reconstrução do objeto 3D + CTA principal de conversão.
-   - **Modelo 3D personalizado (`.glb` / `.gltf`)**: Para exibir o produto real do cliente (tênis, relógio, frasco, dispositivo, maquete), coloque o arquivo em `public/models/produto.glb` e defina `immersive3D.modelUrl: './models/produto.glb'`.
+## 2. Regras de Performance & Acessibilidade WebGL
 
-4. **Regras de Performance & Acessibilidade WebGL**:
-   - Nunca chamar `setState` por pixel de scroll dentro do `<Canvas>` — manter sincronia via `progressRef` + `THREE.MathUtils.damp` no `useFrame`.
-   - Manter `dpr={[1, 1.75]}`, `<Environment frames={1}>` procedural com `<Lightformer>` (zero HDR externo quebrado) e `SceneErrorBoundary`.
-   - Respeitar `prefers-reduced-motion` (desativa Lenis, trava rotação orbital e exibe os 4 capítulos empilhados de forma legível).
+- Nunca chamar `setState` por pixel de scroll dentro do `<Canvas>` — manter sincronia via `progressRef` + `THREE.MathUtils.damp` no `useFrame`.
+- Manter `dpr={[1, 1.75]}`, `<Environment frames={1}>` procedural com `<Lightformer>` e `SceneErrorBoundary`.
+- Preservar suporte completo a `prefers-reduced-motion`, `<details>`/`<summary>` no FAQ e `<dialog>` nativo no modal de simulação/Trade-In.
 
-5. **Build Comercial & Deploy (GitHub Pages / Cloudflare / Vercel)**:
-   ```powershell
-   $env:VITE_DEFAULT_PRESET="<slug-do-cliente>"; $env:VITE_SHOW_STUDIO_BAR="false"; npm run build
-   ```
-   Confirmar que `npm run typecheck` e `npm run build` concluem com código 0 antes de fazer `git push` para `main`.
+## 3. Validação e Deploy (GitHub Pages)
+
+```powershell
+npm run typecheck
+npm run build
+git add -A
+git commit -m "feat: nova loja 3D"
+git push origin main
+```

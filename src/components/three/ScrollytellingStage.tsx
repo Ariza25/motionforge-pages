@@ -19,7 +19,11 @@ import {
   SplitTextReveal,
 } from '@/components/motion/MotionPrimitives';
 import { smoothScrollTo } from '@/hooks/useSmoothScroll';
-import type { ScrollytellingChapter, SiteConfig } from '@/types/siteConfig';
+import type {
+  DeviceFinishOption,
+  ScrollytellingChapter,
+  SiteConfig,
+} from '@/types/siteConfig';
 
 const LazyImmersiveCanvas = lazy(() =>
   import('@/components/three/ImmersiveCanvas').then((m) => ({
@@ -29,7 +33,9 @@ const LazyImmersiveCanvas = lazy(() =>
 
 interface ScrollytellingStageProps {
   config: SiteConfig;
-  onOpenModal: () => void;
+  activeFinish: DeviceFinishOption;
+  onSelectFinish: (finish: DeviceFinishOption) => void;
+  onOpenModal: (preselected?: string) => void;
 }
 
 const CHAPTER_WINDOWS: [number, number, number, number][] = [
@@ -50,7 +56,8 @@ interface ChapterLayerProps {
   motionPreset: SiteConfig['motionPreset'];
   primaryCtaLabel: string;
   scrollHint: string;
-  onOpenModal: () => void;
+  activeFinishName: string;
+  onOpenModal: (preselected?: string) => void;
   onJumpToChapter: (idx: number) => void;
 }
 
@@ -63,6 +70,7 @@ function ChapterOverlay({
   motionPreset,
   primaryCtaLabel,
   scrollHint,
+  activeFinishName,
   onOpenModal,
   onJumpToChapter,
 }: ChapterLayerProps) {
@@ -127,7 +135,7 @@ function ChapterOverlay({
               ? {
                   borderColor: 'var(--mf-border)',
                   backgroundColor:
-                    'color-mix(in srgb, var(--mf-surface) 74%, transparent)',
+                    'color-mix(in srgb, var(--mf-surface) 78%, transparent)',
                 }
               : undefined
           }
@@ -135,8 +143,8 @@ function ChapterOverlay({
           <span
             className="font-mono-code inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] backdrop-blur-md"
             style={{
-              borderColor: 'color-mix(in srgb, var(--mf-accent) 42%, var(--mf-border))',
-              backgroundColor: 'color-mix(in srgb, var(--mf-surface) 78%, transparent)',
+              borderColor: 'color-mix(in srgb, var(--mf-accent) 44%, var(--mf-border))',
+              backgroundColor: 'color-mix(in srgb, var(--mf-surface) 80%, transparent)',
               color: 'var(--mf-accent)',
             }}
           >
@@ -148,7 +156,7 @@ function ChapterOverlay({
             <h1
               className={`font-display mt-6 tracking-tight ${
                 isSerif
-                  ? 'text-5xl font-semibold leading-[0.98] sm:text-7xl lg:text-[5.4rem]'
+                  ? 'text-5xl font-semibold leading-[0.98] sm:text-7xl lg:text-[5.25rem]'
                   : 'text-4xl font-extrabold leading-[1.0] sm:text-6xl lg:text-[4.85rem]'
               }`}
             >
@@ -182,7 +190,6 @@ function ChapterOverlay({
             {chapter.description}
           </p>
 
-          {/* Optional Telemetry Metric + Spec Pills for Acts II & III */}
           {(chapter.statValue || (chapter.specs && chapter.specs.length > 0)) && (
             <div className="mt-6 w-full space-y-4">
               {chapter.statValue && (
@@ -190,7 +197,7 @@ function ChapterOverlay({
                   className="inline-flex items-baseline gap-3 rounded-2xl border px-4 py-3"
                   style={{
                     borderColor: 'var(--mf-border)',
-                    backgroundColor: 'color-mix(in srgb, var(--mf-bg) 72%, transparent)',
+                    backgroundColor: 'color-mix(in srgb, var(--mf-bg) 74%, transparent)',
                   }}
                 >
                   <span
@@ -228,10 +235,12 @@ function ChapterOverlay({
             </div>
           )}
 
-          {/* Action Buttons on Act I & Act IV */}
           {(isFirst || isLast || chapter.ctaLabel) && (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-              <MagneticButton onClick={onOpenModal} className="px-7 py-4 text-sm sm:text-base">
+              <MagneticButton
+                onClick={() => onOpenModal(`iPhone 16 Pro Max (${activeFinishName})`)}
+                className="px-7 py-4 text-sm sm:text-base"
+              >
                 {chapter.ctaLabel || primaryCtaLabel}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </MagneticButton>
@@ -254,7 +263,12 @@ function ChapterOverlay({
   );
 }
 
-export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStageProps) {
+export function ScrollytellingStage({
+  config,
+  activeFinish,
+  onSelectFinish,
+  onOpenModal,
+}: ScrollytellingStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const prefersReduced = useReducedMotion();
@@ -294,15 +308,45 @@ export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStage
     smoothScrollTo(targetY);
   };
 
-  // Accessible stacked layout for users with prefers-reduced-motion: reduce
   if (prefersReduced) {
     return (
-      <section id="top" className="relative pt-28 pb-16">
+      <section id="top" className="relative pb-16 pt-28">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="relative h-[46vh] w-full overflow-hidden rounded-3xl border" style={{ borderColor: 'var(--mf-border)' }}>
+          <div
+            className="relative h-[52vh] w-full overflow-hidden rounded-3xl border"
+            style={{ borderColor: 'var(--mf-border)' }}
+          >
             <Suspense fallback={null}>
-              <LazyImmersiveCanvas config={config} progressRef={progressRef} />
+              <LazyImmersiveCanvas
+                config={config}
+                activeFinish={activeFinish}
+                progressRef={progressRef}
+              />
             </Suspense>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            {scene3D.finishes.map((finish) => {
+              const selected = finish.id === activeFinish.id;
+              return (
+                <button
+                  key={finish.id}
+                  type="button"
+                  onClick={() => onSelectFinish(finish)}
+                  aria-pressed={selected}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold"
+                  style={{
+                    borderColor: selected ? 'var(--mf-accent)' : 'var(--mf-border)',
+                    backgroundColor: 'var(--mf-surface)',
+                  }}
+                >
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-white/25"
+                    style={{ backgroundColor: finish.swatch }}
+                  />
+                  {finish.name}
+                </button>
+              );
+            })}
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {scene3D.chapters.map((chapter, idx) => (
@@ -314,7 +358,10 @@ export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStage
                   backgroundColor: 'var(--mf-surface)',
                 }}
               >
-                <p className="font-mono-code text-xs uppercase tracking-widest" style={{ color: 'var(--mf-accent)' }}>
+                <p
+                  className="font-mono-code text-xs uppercase tracking-widest"
+                  style={{ color: 'var(--mf-accent)' }}
+                >
                   {chapter.tag}
                 </p>
                 {idx === 0 ? (
@@ -322,17 +369,14 @@ export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStage
                 ) : (
                   <h2 className="font-display mt-3 text-2xl font-bold">{chapter.title}</h2>
                 )}
-                <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--mf-text-muted)' }}>
+                <p
+                  className="mt-3 text-sm leading-relaxed"
+                  style={{ color: 'var(--mf-text-muted)' }}
+                >
                   {chapter.description}
                 </p>
               </article>
             ))}
-          </div>
-          <div className="mt-8 flex justify-center">
-            <MagneticButton onClick={onOpenModal} className="px-7 py-4 text-sm">
-              {config.hero.primaryCta.label}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </MagneticButton>
           </div>
         </div>
       </section>
@@ -343,40 +387,41 @@ export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStage
     <section
       id="top"
       ref={containerRef}
-      aria-label="Experiência interativa Scrollytelling 3D"
-      className="relative h-[440vh] w-full"
+      aria-label="Experiência interativa 3D do smartphone"
+      className="relative h-[450vh] w-full"
     >
-      {/* Sticky Full-Viewport 3D Cinema Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
-        {/* Live Interactive WebGL 3D Canvas */}
+        {/* Live Interactive WebGL 3D Smartphone Canvas */}
         <div className="absolute inset-0 z-0">
           <Suspense
             fallback={
               <div className="flex h-full w-full items-center justify-center">
                 <div
-                  className="h-56 w-56 animate-pulse rounded-full blur-3xl opacity-50"
+                  className="h-64 w-64 animate-pulse rounded-full blur-3xl opacity-50"
                   style={{ background: 'var(--mf-glow-1)' }}
                 />
               </div>
             }
           >
-            <LazyImmersiveCanvas config={config} progressRef={progressRef} />
+            <LazyImmersiveCanvas
+              config={config}
+              activeFinish={activeFinish}
+              progressRef={progressRef}
+            />
           </Suspense>
         </div>
 
-        {/* Cinematic Radial Contrast Vignette (protects WCAG text contrast over 3D) */}
+        {/* Cinematic Radial Contrast Vignette */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             background:
-              config.theme.mode === 'dark'
-                ? 'radial-gradient(circle at 50% 45%, rgba(9,9,11,0.18) 0%, rgba(9,9,11,0.74) 80%)'
-                : 'radial-gradient(circle at 50% 45%, rgba(248,245,240,0.12) 0%, rgba(248,245,240,0.72) 82%)',
+              'radial-gradient(circle at 50% 45%, rgba(8,8,10,0.14) 0%, rgba(8,8,10,0.78) 82%)',
           }}
         />
 
-        {/* Synchronized 4-Act Story Overlays */}
+        {/* 4-Act Story Overlays */}
         <div className="relative z-10 h-full w-full">
           {scene3D.chapters.map((chapter, index) => (
             <ChapterOverlay
@@ -389,65 +434,83 @@ export function ScrollytellingStage({ config, onOpenModal }: ScrollytellingStage
               motionPreset={config.motionPreset}
               primaryCtaLabel={config.hero.primaryCta.label}
               scrollHint={scene3D.scrollHint}
+              activeFinishName={activeFinish.name}
               onOpenModal={onOpenModal}
               onJumpToChapter={jumpToChapter}
             />
           ))}
         </div>
 
-        {/* Awwwards Telemetry HUD (Bottom-Left) */}
-        <div className="pointer-events-none absolute bottom-20 left-5 z-20 hidden items-center gap-3 sm:left-8 md:flex">
+        {/* Bottom-Left Act Telemetry HUD */}
+        <div className="pointer-events-none absolute bottom-6 left-5 z-20 hidden items-center gap-3 sm:left-8 lg:flex">
           <span
             className="font-mono-code rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest backdrop-blur-md"
             style={{
               borderColor: 'var(--mf-border)',
-              backgroundColor: 'color-mix(in srgb, var(--mf-surface) 70%, transparent)',
+              backgroundColor: 'color-mix(in srgb, var(--mf-surface) 74%, transparent)',
               color: 'var(--mf-text)',
             }}
           >
             ATO 0{activeChapter + 1} / 04
           </span>
-          <span
-            className="font-mono-code text-[11px] uppercase tracking-widest opacity-70"
-            style={{ color: 'var(--mf-text)' }}
-          >
+          <span className="font-mono-code text-[11px] uppercase tracking-widest opacity-70">
             {scene3D.chapters[activeChapter]?.tag}
           </span>
         </div>
 
-        {/* Scroll Cue Pill on Act I */}
-        <motion.div
-          aria-hidden="true"
-          animate={{ opacity: activeChapter === 0 ? 1 : 0, y: activeChapter === 0 ? 0 : 12 }}
-          transition={{ duration: 0.3 }}
-          className="pointer-events-none absolute bottom-20 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1.5 sm:flex"
+        {/* Apple-Style Interactive Titanium Finish Switcher (Bottom Center) */}
+        <div
+          role="group"
+          aria-label="Escolher acabamento de titânio em 3D"
+          className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-full border px-3.5 py-2 shadow-2xl backdrop-blur-xl"
+          style={{
+            borderColor: 'var(--mf-border)',
+            backgroundColor: 'color-mix(in srgb, var(--mf-surface-elevated) 84%, transparent)',
+          }}
         >
-          <span className="font-mono-code text-[10px] uppercase tracking-[0.25em] opacity-65">
-            Scroll 3D
+          <span className="font-mono-code hidden pl-1 text-[10px] font-semibold uppercase tracking-widest opacity-70 sm:inline">
+            {activeFinish.name}
           </span>
-          <span
-            className="flex h-7 w-4 items-start justify-center rounded-full border p-1"
-            style={{ borderColor: 'var(--mf-border)' }}
-          >
-            <motion.span
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: 'var(--mf-accent)' }}
-            />
-          </span>
-        </motion.div>
+          <div className="flex items-center gap-2">
+            {scene3D.finishes.map((finish) => {
+              const selected = finish.id === activeFinish.id;
+              return (
+                <button
+                  key={finish.id}
+                  type="button"
+                  onClick={() => onSelectFinish(finish)}
+                  aria-label={`Acabamento ${finish.name}`}
+                  aria-pressed={selected}
+                  title={finish.name}
+                  className="relative flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110"
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="finish-ring"
+                      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                      className="absolute -inset-1 rounded-full border-2"
+                      style={{ borderColor: 'var(--mf-accent)' }}
+                    />
+                  )}
+                  <span
+                    className="h-4.5 w-4.5 rounded-full border border-white/25 shadow-inner"
+                    style={{ backgroundColor: finish.swatch }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Right-Edge Interactive Chapter Navigation Rail */}
         <nav
-          aria-label="Capítulos da cena 3D"
+          aria-label="Capítulos da apresentação 3D"
           className="absolute right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-4 lg:flex"
         >
           <div className="relative flex flex-col items-end gap-3.5 pr-4">
-            {/* Vertical Progress Track */}
             <div
               aria-hidden="true"
-              className="absolute right-0 top-1 bottom-1 w-[2px] overflow-hidden rounded-full"
+              className="absolute bottom-1 right-0 top-1 w-[2px] overflow-hidden rounded-full"
               style={{ backgroundColor: 'var(--mf-border)' }}
             >
               <motion.div

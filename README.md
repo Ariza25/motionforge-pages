@@ -1,44 +1,28 @@
-# MotionForge Pages — Engine de Scrollytelling 3D, Sites Imersivos (Apple / Awwwards) & Mini-Sites
+# VÉRTICE MOBILE — Landing Page Scrollytelling 3D (Apple / Awwwards Style) para Loja de Celulares
 
-Motor modular, tipado e **100% comercializável (stack MIT/ISC)** para criar, padronizar e vender **Landing Pages com Scrollytelling 3D (estilo Apple / Awwwards)** e **Mini-Sites 3D interativos**.
+Landing page imersiva de alta conversão construída em **React 19 + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` & `@react-three/drei`) + Motion + Lenis** — stack **100% MIT/ISC** pronta para comercializar para lojas de smartphones, revendas Apple/Samsung e showrooms mobile.
 
-## Stack 100% MIT / Comercial Livre
+## Experiência Scrollytelling 3D + Conversão
 
-- **3D WebGL em Tempo Real**: `Three.js` + `@react-three/fiber` (v9) + `@react-three/drei` (v10) com materiais físicos PBR (`clearcoat`, `iridescence`, vidro refrativo), estúdio HDRI procedural (`Lightformer` sem arquivos externos) e suporte plug-and-play para modelos `.GLB`/`.GLTF` (Blender/Spline).
-- **Scroll Inercial Awwwards**: `Lenis` (`lenis`, MIT) sincronizado com `requestAnimationFrame` e respeito automático a `prefers-reduced-motion` e modais `<dialog>`.
-- **Palco Scrollytelling 3D de 4 Atos (`440vh` sticky)**:
-  1. **Ato 01 · Abertura Monumental** — câmera baixa/central + tipografia cinética mascarada.
-  2. **Ato 02 · Órbita 360°** — câmera desliza para enquadrar o objeto 3D à esquerda enquanto a narrativa entra à direita.
-  3. **Ato 03 · Exploded View (Assinatura Apple)** — as camadas 3D se separam fisicamente no espaço conforme o scroll avança.
-  4. **Ato 04 · Reconstrução & Conversão** — a peça se reagrupa e entrega o visitante direto para a oferta, planos, FAQ `<details>` e modal `<dialog>` + WhatsApp.
-- **3 Padrões Comerciais Incluídos** (troque ao vivo na barra inferior ou via `?preset=<slug>`):
-  1. `aura-studio` — **3D Apple · Dark** (`spatial-monolith` em titânio escuro + vidro refrativo + núcleo lime).
-  2. `lumiere-atelier` — **3D Editorial · Light** (`botanical-prism` em cristal facetado + ouro champagne).
-  3. `rafael-minisite` — **Mini-Site 3D** (`architect-cube` interativo ao cursor + links de alta conversão e cases).
+- **Smartphone 3D PBR em Tempo Real** ([Smartphone3D.tsx](src/components/three/Smartphone3D.tsx)):
+  - Corpo em titânio escovado grau 5 (`RoundedBox` + botões laterais físicos + porta USB-C)
+  - Tela OLED iluminada em alta definição com Dynamic Island, relógio e reflexos de estúdio
+  - Módulo traseiro Pro com 3 lentes ópticas de safira, Flash True-Tone e sensor LiDAR
+  - **Seletor de cores de titânio ao vivo** (Titânio Deserto, Preto, Natural e Azul) com transição suave direto no modelo 3D
+  - **Vista Explodida (Exploded View) no Ato 03**: tela Ceramic Shield, chassi de titânio, processador 3nm Pro, bobina MagSafe em cobre, tampa traseira fosca e lentes se separam fisicamente no espaço conforme o usuário rola a página
+  - Suporte plug-and-play para substituir por qualquer modelo `.GLB` via `immersive3D.modelUrl`
+- **Vitrine Comercial Interativa** ([CatalogSection.tsx](src/components/sections/CatalogSection.tsx)):
+  - Alternância animada entre **Lacrados · Novo** e **Seminovos Certificados**
+  - Seletor de capacidade (`128GB / 256GB / 512GB / 1TB`) em cada card
+- **Modal Nativo `<dialog>` com Simulação de Trade-In** ([LeadModal.tsx](src/components/ui/LeadModal.tsx)):
+  - Pré-preenche o aparelho, cor ou capacidade escolhida + campo opcional de celular usado na troca, gerando a mensagem pronta para o WhatsApp da loja.
 
-## Como usar localmente
+## Deploy ao vivo
 
-```powershell
-npm install
-npm run dev
-```
-
-## Criar uma nova página para cliente
-
-```powershell
-node scripts/create-page.mjs --name="Clinica Solaris" --base=lumiere-atelier --niche="Odontologia"
-```
-
-### Usar um modelo 3D real do cliente (`.glb`)
-1. Coloque o arquivo otimizado em `public/models/produto.glb`.
-2. No arquivo do cliente (`src/presets/<slug>.ts`), adicione dentro de `immersive3D`:
-   ```ts
-   modelUrl: './models/produto.glb',
-   ```
-Toda a coreografia de câmera nos 4 atos, iluminação de estúdio e scroll inercial passa a rodar automaticamente sobre o produto 3D do cliente.
-
-## Deploy no GitHub Pages
-
-O workflow `.github/workflows/deploy-pages.yml` já faz build e deploy automáticos a cada `push` na `main`.
-- **Site ao vivo:** https://ariza25.github.io/motionforge-pages/
-- Para publicar um único cliente sem a barra inferior, rode **Actions → Deploy to GitHub Pages → Run workflow** informando `preset` e `show_studio_bar: false` (ou gere `dist/` localmente com `$env:VITE_DEFAULT_PRESET="<slug>"; $env:VITE_SHOW_STUDIO_BAR="false"; npm run build`).
+- **GitHub Pages:** https://ariza25.github.io/motionforge-pages/
+- **Rodar localmente:**
+  ```powershell
+  npm install
+  npm run dev
+  ```
+- **Personalizar para outra loja cliente:** edite `src/presets/verticeMobile.ts` (ou gere uma cópia com `node scripts/create-page.mjs --name="Nome da Loja" --base=vertice-mobile`).
