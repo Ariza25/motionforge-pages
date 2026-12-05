@@ -14,11 +14,14 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    chunkSizeWarningLimit: 850,
     rollupOptions: {
       output: {
         manualChunks: {
-          motion: ['motion'],
+          motion: ['motion', 'lenis'],
           icons: ['lucide-react'],
+          'three-core': ['three'],
+          'three-ecosystem': ['@react-three/fiber', '@react-three/drei'],
         },
       },
     },

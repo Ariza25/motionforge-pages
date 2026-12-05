@@ -2,8 +2,8 @@ import type { SiteConfig } from '@/types/siteConfig';
 
 export const rafaelMiniSitePreset: SiteConfig = {
   slug: 'rafael-minisite',
-  presetLabel: 'Mini-Site Pro',
-  niche: 'Portfólio & Bio',
+  presetLabel: 'Mini-Site 3D',
+  niche: 'Portfólio 3D & Bio',
   layoutMode: 'minisite',
   motionPreset: 'snappy',
   typography: 'geometric-bold',
@@ -22,9 +22,9 @@ export const rafaelMiniSitePreset: SiteConfig = {
     glowSecondary: 'rgba(99, 102, 241, 0.14)',
   },
   seo: {
-    title: 'Rafael Mendes — Mini-Site Profissional & Direção Criativa',
+    title: 'Rafael Mendes — Mini-Site 3D & Direção Criativa',
     description:
-      'Mini-site de alta conversão para profissionais, consultores e especialistas. Portfólio, agendamento e orçamento em um link memorável.',
+      'Mini-site imersivo com escultura 3D interativa para profissionais, consultores e especialistas. Portfólio, agendamento e orçamento em um link memorável.',
   },
   brand: {
     name: 'Rafael Mendes',
@@ -38,6 +38,52 @@ export const rafaelMiniSitePreset: SiteConfig = {
     instagramHandle: '@rafaelmendes.arq',
   },
   navigation: [],
+  immersive3D: {
+    enabled: true,
+    archetype: 'architect-cube',
+    primaryColor: '#1E2433',
+    secondaryColor: '#E2E8F0',
+    emissiveColor: '#FF5A36',
+    metalness: 0.85,
+    roughness: 0.18,
+    rimLightColor: '#6366F1',
+    particleColor: '#FF5A36',
+    scrollHint: 'Explorar',
+    chapters: [
+      {
+        id: 'mini-1',
+        tag: '01 · Monolito',
+        eyebrow: 'Mini-Site 3D',
+        title: 'Rafael Mendes',
+        description: 'Arquitetura comercial e identidade espacial.',
+        align: 'center',
+      },
+      {
+        id: 'mini-2',
+        tag: '02 · Volume',
+        eyebrow: 'Espaço',
+        title: 'Volumes',
+        description: 'Geometria autoral.',
+        align: 'center',
+      },
+      {
+        id: 'mini-3',
+        tag: '03 · Material',
+        eyebrow: 'Luz',
+        title: 'Materiais',
+        description: 'Acabamentos físicos.',
+        align: 'center',
+      },
+      {
+        id: 'mini-4',
+        tag: '04 · Contato',
+        eyebrow: 'Agenda',
+        title: 'Orçamento',
+        description: 'Fale direto.',
+        align: 'center',
+      },
+    ],
+  },
   hero: {
     eyebrow: 'Mini-Site Profissional',
     headline: 'Projetos comerciais desenhados para elevar o valor da sua marca',

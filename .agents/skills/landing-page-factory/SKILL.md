@@ -1,40 +1,41 @@
 ---
 name: landing-page-factory
 description: >-
-  Cria novas Landing Pages e Mini-Sites comerciais com motion design no motor MotionForge Pages.
-  Ative quando o usuário pedir para criar uma nova página, mini-site, template de nicho ou
-  personalizar visual/copy/animações para um cliente específico neste repositório.
+  Cria novas Landing Pages Imersivas (Scrollytelling 3D / Apple-style / Awwwards) e Mini-Sites 3D
+  comerciais no motor MotionForge Pages. Ative quando o usuário pedir para criar uma nova página,
+  mini-site, cena 3D, integrar um modelo .GLB ou personalizar visual/copy/animações para um cliente.
 ---
 
-# Landing Page Factory (MotionForge Pages)
+# Landing Page Factory — Scrollytelling 3D & Immersive Web (MotionForge Pages)
 
-Este workspace é uma fábrica modular e comercializável (100% MIT/ISC) de **Landing Pages** e **Mini-Sites** com motion design.
+Este workspace é uma fábrica modular e comercializável (100% MIT/ISC) de **Landing Pages Imersivas com Scrollytelling 3D (estilo Apple / Awwwards)** e **Mini-Sites 3D**.
 
 ## 1. Fluxo Obrigatório para Criar uma Nova Página de Cliente
 
-1. **Escolher o arquétipo visual (`base`) e o ritmo de motion (`motionPreset`)**:
-   - **SaaS / Agência / Tecnologia / Infoproduto Premium** → `aura-studio` (`layoutMode: 'landing'`, `motionPreset: 'kinetic'`, `typography: 'sans-tech'`)
-   - **Clínica / Arquitetura / Advocacia / Consultoria High-Ticket** → `lumiere-atelier` (`layoutMode: 'landing'`, `motionPreset: 'editorial'`, `typography: 'editorial-serif'`)
-   - **Profissional Liberal / Link-in-Bio de Conversão / Portfólio Compacto** → `rafael-minisite` (`layoutMode: 'minisite'`, `motionPreset: 'snappy'`, `typography: 'geometric-bold'`)
+1. **Escolher o arquétipo visual (`base`) e a escultura 3D (`immersive3D.archetype`)**:
+   - **SaaS / Hardware / Tecnologia / Infoproduto Dark Apple-Style** → `aura-studio` (`archetype: 'spatial-monolith'`, `motionPreset: 'kinetic'`, `typography: 'sans-tech'`)
+   - **Clínica / Cosméticos / Arquitetura / Serviços Luxo Light Editorial** → `lumiere-atelier` (`archetype: 'botanical-prism'`, `motionPreset: 'editorial'`, `typography: 'editorial-serif'`)
+   - **Profissional Liberal / Portfólio / Mini-Site 3D Compacto** → `rafael-minisite` (`archetype: 'architect-cube'`, `layoutMode: 'minisite'`, `motionPreset: 'snappy'`)
 
 2. **Gerar o arquivo de preset via CLI**:
    ```powershell
    node scripts/create-page.mjs --name="Nome da Marca" --base=aura-studio --niche="Nicho"
    ```
 
-3. **Personalizar identidade e copy no arquivo `src/presets/<slug>.ts`**:
-   - Definir uma paleta de alto contraste (evitar roxo/azul genérico de "AI slop"; garantir contraste WCAG AA entre `--mf-accent` e `--mf-accent-text`).
-   - Escrever headline específica para dor + transformação real do nicho, escolhendo 1 `highlightWord` exata presente na `headline`.
-   - Adaptar `metrics`, `bento`, `process`, `pricing`, `testimonials`, `faq`, `modal` e `brand.whatsappNumber`.
+3. **Personalizar a Narrativa 3D (4 Atos) e Identidade em `src/presets/<slug>.ts`**:
+   - **Ato 1 (`align: 'center'`)**: Abertura monumental com headline forte e `highlightWord`.
+   - **Ato 2 (`align: 'right'`)**: Câmera orbita para a direita enquadrando o objeto 3D à esquerda; destacar qualidade/materiais + métrica.
+   - **Ato 3 (`align: 'left'`)**: Assinatura **Exploded View** (as camadas 3D se separam no espaço enquanto o texto entra à esquerda com chips técnicos).
+   - **Ato 4 (`align: 'center'`)**: Reconstrução do objeto 3D + CTA principal de conversão.
+   - **Modelo 3D personalizado (`.glb` / `.gltf`)**: Para exibir o produto real do cliente (tênis, relógio, frasco, dispositivo, maquete), coloque o arquivo em `public/models/produto.glb` e defina `immersive3D.modelUrl: './models/produto.glb'`.
 
-4. **Diretrizes de Motion & Padrões Web Modernos**:
-   - Nunca animar `width`, `height`, `top` ou `left` em massa; priorizar `transform` e `opacity`.
-   - Manter compatibilidade com `prefers-reduced-motion` (`MotionConfig reducedMotion="user"` + CSS `@media (prefers-reduced-motion: no-preference)`).
-   - Preservar `<details>`/`<summary>` nativos no FAQ e `<dialog>` nativo no modal de conversão.
+4. **Regras de Performance & Acessibilidade WebGL**:
+   - Nunca chamar `setState` por pixel de scroll dentro do `<Canvas>` — manter sincronia via `progressRef` + `THREE.MathUtils.damp` no `useFrame`.
+   - Manter `dpr={[1, 1.75]}`, `<Environment frames={1}>` procedural com `<Lightformer>` (zero HDR externo quebrado) e `SceneErrorBoundary`.
+   - Respeitar `prefers-reduced-motion` (desativa Lenis, trava rotação orbital e exibe os 4 capítulos empilhados de forma legível).
 
-5. **Build Comercial de Entrega para Cliente**:
-   Antes de entregar `dist/` ou subir na Vercel/Netlify/Cloudflare Pages, gerar o build exclusivo sem o seletor de estúdio:
+5. **Build Comercial & Deploy (GitHub Pages / Cloudflare / Vercel)**:
    ```powershell
    $env:VITE_DEFAULT_PRESET="<slug-do-cliente>"; $env:VITE_SHOW_STUDIO_BAR="false"; npm run build
    ```
-   Confirmar que `npm run typecheck` e `npm run build` concluem com código 0.
+   Confirmar que `npm run typecheck` e `npm run build` concluem com código 0 antes de fazer `git push` para `main`.

@@ -2,8 +2,8 @@ import type { SiteConfig } from '@/types/siteConfig';
 
 export const lumiereAtelierPreset: SiteConfig = {
   slug: 'lumiere-atelier',
-  presetLabel: 'LP Editorial Light',
-  niche: 'Clínica & Alto Padrão',
+  presetLabel: '3D Editorial · Light',
+  niche: 'Luxo & Alto Padrão',
   layoutMode: 'landing',
   motionPreset: 'editorial',
   typography: 'editorial-serif',
@@ -22,9 +22,9 @@ export const lumiereAtelierPreset: SiteConfig = {
     glowSecondary: 'rgba(20, 38, 32, 0.08)',
   },
   seo: {
-    title: 'LUMIÈRE Atelier — Dermatologia Estética & Longevidade',
+    title: 'LUMIÈRE Atelier — Experiência 3D Editorial & Dermatologia Estética',
     description:
-      'Protocolos personalizados de rejuvenescimento natural em São Paulo. Agende sua avaliação privativa com tecnologia de última geração.',
+      'Scrollytelling 3D editorial em estética de alto padrão. Protocolos personalizados de rejuvenescimento natural em São Paulo.',
   },
   brand: {
     name: 'LUMIÈRE Atelier',
@@ -34,12 +34,72 @@ export const lumiereAtelierPreset: SiteConfig = {
     email: 'concierge@lumiereatelier.com.br',
   },
   navigation: [
+    { label: 'Experiência 3D', href: '#top' },
     { label: 'Protocolos', href: '#diferenciais' },
-    { label: 'Experiência', href: '#metodo' },
+    { label: 'Jornada', href: '#metodo' },
     { label: 'Programas', href: '#planos' },
-    { label: 'Pacientes', href: '#depoimentos' },
     { label: 'Dúvidas', href: '#faq' },
   ],
+  immersive3D: {
+    enabled: true,
+    archetype: 'botanical-prism',
+    primaryColor: '#1E3A32',
+    secondaryColor: '#FFFDF8',
+    emissiveColor: '#C59B4E',
+    metalness: 0.78,
+    roughness: 0.18,
+    rimLightColor: '#E8CFA0',
+    particleColor: '#B89352',
+    scrollHint: 'Iniciar jornada 3D',
+    chapters: [
+      {
+        id: 'ato-1-essencia',
+        tag: '01 · Essência',
+        eyebrow: 'Jardins · São Paulo · Editorial 3D',
+        title: 'Beleza natural guiada por ciência e precisão',
+        highlightWord: 'precisão',
+        description:
+          'Deslize suavemente para vivenciar nossa curadoria regenerativa — unindo escultura cristalina em 3D, mapeamento facial digital e atendimento privativo.',
+        align: 'center',
+        ctaLabel: 'Agendar avaliação',
+      },
+      {
+        id: 'ato-2-curadoria',
+        tag: '02 · Curadoria',
+        eyebrow: 'Mapeamento 3D · Estética Sensorial',
+        title: 'Luz, textura e simetria avaliadas em cada ângulo',
+        description:
+          'Antes de qualquer protocolo, realizamos uma leitura tridimensional de colágeno, luminosidade e proporções naturais para preservar sua assinatura facial.',
+        align: 'right',
+        statValue: '98.4%',
+        statLabel: 'Satisfação em naturalidade',
+        specs: ['Mapeamento Facial 3D', 'Salas Privativas', 'CRM-SP SBD'],
+      },
+      {
+        id: 'ato-3-camadas',
+        tag: '03 · Camadas',
+        eyebrow: 'Regeneração em Profundidade',
+        title: 'Três camadas celulares restauradas sem exageros',
+        description:
+          'Assim como o prisma se abre no scroll, nossos protocolos atuam em camadas complementares — bioestimulação profunda, ultrassom microfocado e laser soft glow.',
+        align: 'left',
+        statValue: '12–18m',
+        statLabel: 'Longevidade progressiva',
+        specs: ['Bioestimulação', 'Laser Soft Glow', 'Zero Downtime'],
+      },
+      {
+        id: 'ato-4-reserva',
+        tag: '04 · Concierge',
+        eyebrow: 'Experiência Privativa',
+        title: 'Reserve seu horário com total discrição',
+        highlightWord: 'discrição',
+        description:
+          'Conheça nossos programas abaixo ou solicite agora o atendimento direto do nosso concierge médico.',
+        align: 'center',
+        ctaLabel: 'Reservar avaliação 3D',
+      },
+    ],
+  },
   hero: {
     eyebrow: 'Jardins · São Paulo · Atendimento Privativo',
     headline: 'Beleza natural guiada por ciência e precisão',

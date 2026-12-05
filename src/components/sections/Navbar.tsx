@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MagneticButton } from '@/components/motion/MotionPrimitives';
+import { smoothScrollTo } from '@/hooks/useSmoothScroll';
 import type { SiteConfig } from '@/types/siteConfig';
 
 interface NavbarProps {
@@ -61,6 +62,12 @@ export function Navbar({ config, onOpenModal }: NavbarProps) {
             <a
               key={item.href}
               href={item.href}
+              onClick={(e) => {
+                if (item.href.startsWith('#')) {
+                  e.preventDefault();
+                  smoothScrollTo(item.href);
+                }
+              }}
               className="text-sm font-medium transition-opacity hover:opacity-100 opacity-75"
               style={{ color: 'var(--mf-text)' }}
             >

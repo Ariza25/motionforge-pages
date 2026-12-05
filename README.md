@@ -1,29 +1,25 @@
-# MotionForge Pages — Engine de Landing Pages & Mini-Sites com Motion Design
+# MotionForge Pages — Engine de Scrollytelling 3D, Sites Imersivos (Apple / Awwwards) & Mini-Sites
 
-Motor modular, tipado e **100% comercializável (stack MIT/ISC)** para criar, padronizar e vender Landing Pages e Mini-Sites profissionais com motion design de alta performance.
+Motor modular, tipado e **100% comercializável (stack MIT/ISC)** para criar, padronizar e vender **Landing Pages com Scrollytelling 3D (estilo Apple / Awwwards)** e **Mini-Sites 3D interativos**.
 
-## O que vem pronto
+## Stack 100% MIT / Comercial Livre
 
-- **3 Padrões Comerciais Incluídos** (trocáveis ao vivo na barra inferior ou via `?preset=<slug>`):
-  1. `aura-studio` — **Landing Page Dark SaaS / Agência** (motion cinético, tipografia Syne + Jakarta, Bento Grid interativo, planos com toggle spring).
-  2. `lumiere-atelier` — **Landing Page Light Editorial** (clínicas, advocacia, estética e serviços high-ticket, serifa editorial Cormorant Garamond, ritmo suave).
-  3. `rafael-minisite` — **Mini-Site Profissional** (alternativa premium ao Linktree com cartão de identidade animado, ações de conversão direta, cases e FAQ).
-- **Motor de Motion Design Moderno**:
-  - `Motion` (`motion/react`, MIT): física de molas, `SplitTextReveal` mascarado, botões magnéticos, contadores numéricos animados e grids coreografados.
-  - **CSS Scroll-Driven Animations nativo** (`animation-timeline: scroll()` e `view()`) com fallback automático em JS.
-  - **FAQ nativo `<details>`** com animação fluida via `::details-content` e `interpolate-size`.
-  - **Modal nativo `<dialog>`** com `showModal()`, `closedby="any"` (+ fallback) e transições top-layer `@starting-style`.
-  - Acessibilidade completa (`prefers-reduced-motion`, contraste WCAG, foco visível).
-- **Gerador CLI** (`npm run new:page`) para criar novas páginas de clientes em segundos.
-- **Skill de Agente integrada** em `.agents/skills/landing-page-factory/SKILL.md`.
+- **3D WebGL em Tempo Real**: `Three.js` + `@react-three/fiber` (v9) + `@react-three/drei` (v10) com materiais físicos PBR (`clearcoat`, `iridescence`, vidro refrativo), estúdio HDRI procedural (`Lightformer` sem arquivos externos) e suporte plug-and-play para modelos `.GLB`/`.GLTF` (Blender/Spline).
+- **Scroll Inercial Awwwards**: `Lenis` (`lenis`, MIT) sincronizado com `requestAnimationFrame` e respeito automático a `prefers-reduced-motion` e modais `<dialog>`.
+- **Palco Scrollytelling 3D de 4 Atos (`440vh` sticky)**:
+  1. **Ato 01 · Abertura Monumental** — câmera baixa/central + tipografia cinética mascarada.
+  2. **Ato 02 · Órbita 360°** — câmera desliza para enquadrar o objeto 3D à esquerda enquanto a narrativa entra à direita.
+  3. **Ato 03 · Exploded View (Assinatura Apple)** — as camadas 3D se separam fisicamente no espaço conforme o scroll avança.
+  4. **Ato 04 · Reconstrução & Conversão** — a peça se reagrupa e entrega o visitante direto para a oferta, planos, FAQ `<details>` e modal `<dialog>` + WhatsApp.
+- **3 Padrões Comerciais Incluídos** (troque ao vivo na barra inferior ou via `?preset=<slug>`):
+  1. `aura-studio` — **3D Apple · Dark** (`spatial-monolith` em titânio escuro + vidro refrativo + núcleo lime).
+  2. `lumiere-atelier` — **3D Editorial · Light** (`botanical-prism` em cristal facetado + ouro champagne).
+  3. `rafael-minisite` — **Mini-Site 3D** (`architect-cube` interativo ao cursor + links de alta conversão e cases).
 
-## Como usar
+## Como usar localmente
 
 ```powershell
-# 1. Instalar dependências
 npm install
-
-# 2. Rodar em modo estúdio (com seletor de padrões)
 npm run dev
 ```
 
@@ -31,39 +27,18 @@ npm run dev
 
 ```powershell
 node scripts/create-page.mjs --name="Clinica Solaris" --base=lumiere-atelier --niche="Odontologia"
-# ou via argumentos posicionais com npm:
-npm run new:page "Clinica Solaris" lumiere-atelier "Odontologia"
 ```
 
-Isso cria `src/presets/clinicaSolaris.ts` e registra automaticamente em `src/presets/index.ts`.
-
-## Deploy automático no GitHub Pages
-
-O projeto já está configurado com `base: './'` no `vite.config.ts`, `public/.nojekyll` e workflow pronto em `.github/workflows/deploy-pages.yml`.
-
-1. Crie um repositório no GitHub e envie este projeto para a branch `main`:
-   ```powershell
-   git init
-   git add .
-   git commit -m "feat: motionforge landing page engine"
-   git branch -M main
-   git remote add origin https://github.com/SEU-USUARIO/SEU-REPO.git
-   git push -u origin main
+### Usar um modelo 3D real do cliente (`.glb`)
+1. Coloque o arquivo otimizado em `public/models/produto.glb`.
+2. No arquivo do cliente (`src/presets/<slug>.ts`), adicione dentro de `immersive3D`:
+   ```ts
+   modelUrl: './models/produto.glb',
    ```
-2. No repositório do GitHub, acesse **Settings → Pages → Build and deployment → Source** e escolha **GitHub Actions**.
-3. O deploy acontece automaticamente a cada `push` na `main` (ou manualmente na aba **Actions → Deploy to GitHub Pages → Run workflow**, onde você pode escolher o `preset` e ocultar a barra de estúdio com `show_studio_bar: false`).
-4. Para usar domínio próprio do cliente, basta configurar em **Settings → Pages → Custom domain**.
+Toda a coreografia de câmera nos 4 atos, iluminação de estúdio e scroll inercial passa a rodar automaticamente sobre o produto 3D do cliente.
 
-## Exportar build comercial exclusivo do cliente
+## Deploy no GitHub Pages
 
-Para gerar a pasta `dist/` pronta para deploy gratuito (GitHub Pages, Cloudflare Pages, Netlify ou Vercel) **sem a barra de troca de presets**:
-
-```powershell
-$env:VITE_DEFAULT_PRESET="aura-studio"
-$env:VITE_SHOW_STUDIO_BAR="false"
-npm run build
-```
-
-## Licença Comercial
-
-Este projeto utiliza exclusivamente pacotes de licença permissiva comercial (React, Vite, Tailwind CSS, Motion — MIT; Lucide — ISC; TypeScript — Apache-2.0). Você pode vender projetos sob medida, cobrar manutenção mensal ou entregar o código-fonte ao cliente sem pagar royalties.
+O workflow `.github/workflows/deploy-pages.yml` já faz build e deploy automáticos a cada `push` na `main`.
+- **Site ao vivo:** https://ariza25.github.io/motionforge-pages/
+- Para publicar um único cliente sem a barra inferior, rode **Actions → Deploy to GitHub Pages → Run workflow** informando `preset` e `show_studio_bar: false` (ou gere `dist/` localmente com `$env:VITE_DEFAULT_PRESET="<slug>"; $env:VITE_SHOW_STUDIO_BAR="false"; npm run build`).

@@ -1,3 +1,4 @@
+import { lazy, Suspense, useRef } from 'react';
 import { ArrowUpRight, CheckCircle2, MapPin, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
@@ -14,6 +15,12 @@ import { Icon } from '@/components/ui/Icon';
 import { MOTION_PROFILES } from '@/lib/motionProfiles';
 import type { SiteConfig } from '@/types/siteConfig';
 
+const LazyImmersiveCanvas = lazy(() =>
+  import('@/components/three/ImmersiveCanvas').then((m) => ({
+    default: m.ImmersiveCanvas,
+  }))
+);
+
 interface MiniSiteViewProps {
   config: SiteConfig;
   onOpenModal: (service?: string) => void;
@@ -22,107 +29,139 @@ interface MiniSiteViewProps {
 export function MiniSiteView({ config, onOpenModal }: MiniSiteViewProps) {
   const prefersReduced = useReducedMotion();
   const profile = MOTION_PROFILES[config.motionPreset];
+  const progressRef = useRef(0.15);
   const mini = config.miniSite;
 
   if (!mini) return null;
 
   return (
     <main className="mx-auto max-w-3xl px-5 pb-10 pt-10 sm:px-6 sm:pt-14">
-      {/* Compact Architectural Identity Header */}
+      {/* Compact Architectural Identity Header + Live Interactive 3D Viewport */}
       <motion.section
         initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: profile.duration, ease: profile.ease }}
       >
-        <SpotlightCard className="p-6 sm:p-9">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-display text-2xl font-extrabold shadow-lg"
-                style={{
-                  backgroundColor: 'var(--mf-accent)',
-                  color: 'var(--mf-accent-text)',
-                }}
-              >
-                {config.brand.mark}
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-                    {config.brand.name}
-                  </span>
-                  <CheckCircle2
-                    className="h-4 w-4"
-                    style={{ color: 'var(--mf-accent)' }}
-                    aria-label="Perfil verificado"
-                  />
-                </div>
-                <p className="text-sm font-medium" style={{ color: 'var(--mf-text-muted)' }}>
-                  {config.brand.role || config.brand.tagline}
-                </p>
-                {config.brand.location && (
-                  <p
-                    className="mt-1 inline-flex items-center gap-1 text-xs"
-                    style={{ color: 'var(--mf-text-muted)' }}
-                  >
-                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                    {config.brand.location}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {config.brand.availabilityText && (
+        <SpotlightCard className="overflow-hidden">
+          {config.immersive3D?.enabled && (
+            <div
+              className="relative h-56 w-full border-b sm:h-64"
+              style={{
+                borderColor: 'var(--mf-border)',
+                background:
+                  'radial-gradient(circle at 50% 45%, var(--mf-glow-1), var(--mf-bg) 78%)',
+              }}
+            >
+              <Suspense fallback={null}>
+                <LazyImmersiveCanvas
+                  config={config}
+                  progressRef={progressRef}
+                  compact
+                />
+              </Suspense>
               <span
-                className="font-mono-code inline-flex self-start items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:self-auto"
+                className="font-mono-code pointer-events-none absolute left-4 top-4 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-widest backdrop-blur-md"
                 style={{
-                  borderColor: 'color-mix(in srgb, var(--mf-accent) 40%, var(--mf-border))',
-                  backgroundColor: 'var(--mf-accent-soft)',
+                  borderColor: 'var(--mf-border)',
+                  backgroundColor: 'color-mix(in srgb, var(--mf-surface) 76%, transparent)',
                   color: 'var(--mf-accent)',
                 }}
               >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: 'var(--mf-accent)' }}
-                />
-                {config.brand.availabilityText}
+                3D Interativo · Mova o cursor
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
-          <h1 className="font-display mt-7 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
-            <SplitTextReveal
-              text={config.hero.headline}
-              highlightWord={config.hero.highlightWord}
-              preset={config.motionPreset}
-            />
-          </h1>
+          <div className="p-6 sm:p-9">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <div
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-display text-2xl font-extrabold shadow-lg"
+                  style={{
+                    backgroundColor: 'var(--mf-accent)',
+                    color: 'var(--mf-accent-text)',
+                  }}
+                >
+                  {config.brand.mark}
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+                      {config.brand.name}
+                    </span>
+                    <CheckCircle2
+                      className="h-4 w-4"
+                      style={{ color: 'var(--mf-accent)' }}
+                      aria-label="Perfil verificado"
+                    />
+                  </div>
+                  <p className="text-sm font-medium" style={{ color: 'var(--mf-text-muted)' }}>
+                    {config.brand.role || config.brand.tagline}
+                  </p>
+                  {config.brand.location && (
+                    <p
+                      className="mt-1 inline-flex items-center gap-1 text-xs"
+                      style={{ color: 'var(--mf-text-muted)' }}
+                    >
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {config.brand.location}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-          <p className="mt-4 text-sm leading-relaxed sm:text-base" style={{ color: 'var(--mf-text-muted)' }}>
-            {mini.bio}
-          </p>
+              {config.brand.availabilityText && (
+                <span
+                  className="font-mono-code inline-flex self-start items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:self-auto"
+                  style={{
+                    borderColor: 'color-mix(in srgb, var(--mf-accent) 40%, var(--mf-border))',
+                    backgroundColor: 'var(--mf-accent-soft)',
+                    color: 'var(--mf-accent)',
+                  }}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: 'var(--mf-accent)' }}
+                  />
+                  {config.brand.availabilityText}
+                </span>
+              )}
+            </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <MagneticButton
-              onClick={() => onOpenModal()}
-              className="px-6 py-3.5 text-sm"
-            >
-              {config.hero.primaryCta.label}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </MagneticButton>
-            {config.brand.instagramHandle && (
-              <a
-                href={`mailto:${config.brand.email}`}
-                className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-sm font-medium transition-opacity hover:opacity-80"
-                style={{
-                  borderColor: 'var(--mf-border)',
-                  backgroundColor: 'var(--mf-bg)',
-                  color: 'var(--mf-text)',
-                }}
+            <h1 className="font-display mt-7 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
+              <SplitTextReveal
+                text={config.hero.headline}
+                highlightWord={config.hero.highlightWord}
+                preset={config.motionPreset}
+              />
+            </h1>
+
+            <p className="mt-4 text-sm leading-relaxed sm:text-base" style={{ color: 'var(--mf-text-muted)' }}>
+              {mini.bio}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <MagneticButton
+                onClick={() => onOpenModal()}
+                className="px-6 py-3.5 text-sm"
               >
-                {config.brand.instagramHandle}
-              </a>
-            )}
+                {config.hero.primaryCta.label}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </MagneticButton>
+              {config.brand.instagramHandle && (
+                <a
+                  href={`mailto:${config.brand.email}`}
+                  className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-sm font-medium transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: 'var(--mf-border)',
+                    backgroundColor: 'var(--mf-bg)',
+                    color: 'var(--mf-text)',
+                  }}
+                >
+                  {config.brand.instagramHandle}
+                </a>
+              )}
+            </div>
           </div>
         </SpotlightCard>
       </motion.section>

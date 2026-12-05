@@ -15,6 +15,7 @@ import { Navbar } from '@/components/sections/Navbar';
 import { PricingSection } from '@/components/sections/PricingSection';
 import { ProcessSection } from '@/components/sections/ProcessSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
+import { ScrollytellingStage } from '@/components/three/ScrollytellingStage';
 import { LeadModal } from '@/components/ui/LeadModal';
 import { applySiteTheme } from '@/lib/themeEngine';
 import type { SiteConfig } from '@/types/siteConfig';
@@ -55,7 +56,11 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
             <>
               <Navbar config={config} onOpenModal={() => openModal()} />
               <main>
-                <HeroSection config={config} onOpenModal={() => openModal()} />
+                {config.immersive3D?.enabled ? (
+                  <ScrollytellingStage config={config} onOpenModal={() => openModal()} />
+                ) : (
+                  <HeroSection config={config} onOpenModal={() => openModal()} />
+                )}
                 {config.marquee && <MarqueeStrip marquee={config.marquee} />}
                 <MetricsBand metrics={config.metrics} preset={config.motionPreset} />
                 <BentoGridSection config={config} />

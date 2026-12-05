@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { LandingPageRenderer } from '@/components/LandingPageRenderer';
 import { StudioDock } from '@/components/ui/StudioDock';
+import { smoothScrollTo, useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { getPresetBySlug, SITE_PRESETS } from '@/presets';
 
 function resolveInitialSlug(): string {
@@ -14,13 +15,15 @@ function resolveInitialSlug(): string {
 }
 
 export function App() {
+  useSmoothScroll(true);
+
   const [activeSlug, setActiveSlug] = useState<string>(resolveInitialSlug);
   const activeConfig = getPresetBySlug(activeSlug);
   const showStudioBar = import.meta.env.VITE_SHOW_STUDIO_BAR !== 'false';
 
   const handleSelectPreset = (slug: string) => {
     setActiveSlug(slug);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollTo(0);
     const url = new URL(window.location.href);
     url.searchParams.set('preset', slug);
     window.history.replaceState({}, '', url);

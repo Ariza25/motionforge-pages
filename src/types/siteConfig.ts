@@ -1,6 +1,7 @@
 export type LayoutMode = 'landing' | 'minisite';
 export type MotionPreset = 'kinetic' | 'editorial' | 'snappy';
 export type TypographyPreset = 'sans-tech' | 'editorial-serif' | 'geometric-bold';
+export type SceneArchetype = 'spatial-monolith' | 'botanical-prism' | 'architect-cube';
 
 export type IconName =
   | 'sparkles'
@@ -54,6 +55,41 @@ export interface BrandConfig {
 export interface NavLink {
   label: string;
   href: string;
+}
+
+export interface ScrollytellingChapter {
+  id: string;
+  tag: string;
+  eyebrow: string;
+  title: string;
+  highlightWord?: string;
+  description: string;
+  align: 'left' | 'right' | 'center';
+  statValue?: string;
+  statLabel?: string;
+  specs?: string[];
+  ctaLabel?: string;
+}
+
+export interface Immersive3DConfig {
+  enabled: boolean;
+  archetype: SceneArchetype;
+  /** Opcional: passe './models/produto.glb' para substituir a escultura procedural por qualquer modelo 3D (Blender/Spline) */
+  modelUrl?: string;
+  primaryColor: string;
+  secondaryColor: string;
+  emissiveColor: string;
+  metalness: number;
+  roughness: number;
+  rimLightColor: string;
+  particleColor: string;
+  scrollHint: string;
+  chapters: [
+    ScrollytellingChapter,
+    ScrollytellingChapter,
+    ScrollytellingChapter,
+    ScrollytellingChapter,
+  ];
 }
 
 export interface HeroConfig {
@@ -172,6 +208,7 @@ export interface SiteConfig {
   };
   brand: BrandConfig;
   navigation: NavLink[];
+  immersive3D?: Immersive3DConfig;
   hero: HeroConfig;
   marquee?: MarqueeConfig;
   metrics: MetricItem[];
