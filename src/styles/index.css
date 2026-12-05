@@ -1,0 +1,400 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   MotionForge Pages — Core Design Tokens & Modern CSS Platform Primitives
+   Includes native CSS Scroll-Driven Animations, ::details-content accordion,
+   and <dialog> top-layer @starting-style transitions with full fallbacks.
+   ========================================================================== */
+
+:root {
+  --mf-bg: #09090b;
+  --mf-surface: #111114;
+  --mf-surface-elevated: #18181d;
+  --mf-border: rgba(255, 255, 255, 0.1);
+  --mf-text: #f4f4f5;
+  --mf-text-muted: #a1a1aa;
+  --mf-accent: #d4ff3f;
+  --mf-accent-text: #09090b;
+  --mf-accent-soft: rgba(212, 255, 63, 0.14);
+  --mf-glow-1: rgba(212, 255, 63, 0.18);
+  --mf-glow-2: rgba(56, 189, 248, 0.12);
+
+  --mf-font-display: 'Syne', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mf-font-body: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --mf-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --mf-header-height: 80px;
+  --mf-radius-card: 1.5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--mf-header-height) + 1rem);
+  background-color: var(--mf-bg);
+  color: var(--mf-text);
+  font-family: var(--mf-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--mf-bg);
+  color: var(--mf-text);
+  overflow-x: clip;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+::selection {
+  background-color: var(--mf-accent);
+  color: var(--mf-accent-text);
+}
+
+.font-display {
+  font-family: var(--mf-font-display);
+}
+
+.font-mono-code {
+  font-family: var(--mf-font-mono);
+}
+
+/* Subtle film grain overlay for editorial tactile depth */
+.mf-grain {
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* ==========================================================================
+   1. Scroll Progress Indicator (Native CSS scroll() + JS fallback)
+   ========================================================================== */
+
+.mf-scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  z-index: 70;
+  background: linear-gradient(90deg, var(--mf-accent), var(--mf-text));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mf-grow-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .mf-scroll-progress {
+      animation: mf-grow-progress auto linear both;
+      animation-timeline: scroll(block root);
+    }
+  }
+}
+
+/* ==========================================================================
+   2. Shrinking Floating Header on Scroll (Native scroll() + JS fallback)
+   ========================================================================== */
+
+.mf-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 50;
+  padding-block: 1.15rem;
+  transition: padding-block 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+.mf-header[data-scrolled="true"] {
+  padding-block: 0.65rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mf-shrink-header {
+    from {
+      padding-block: 1.15rem;
+    }
+    to {
+      padding-block: 0.65rem;
+    }
+  }
+
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .mf-header {
+      animation: mf-shrink-header auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 120px;
+    }
+  }
+}
+
+/* ==========================================================================
+   3. Progressive CSS View-Timeline Subtle Scale (Scroll-Driven Enhancement)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes mf-view-rise {
+      from {
+        opacity: 0.35;
+        transform: translateY(24px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .mf-view-enhance {
+      animation: mf-view-rise auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* ==========================================================================
+   4. Infinite GPU-Accelerated Marquee
+   ========================================================================== */
+
+@keyframes mf-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mf-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mf-marquee-scroll 30s linear infinite;
+}
+
+.mf-marquee-wrap:hover .mf-marquee-track,
+.mf-marquee-wrap:focus-within .mf-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   5. Native <details> Accordion with ::details-content Smooth Slide
+   ========================================================================== */
+
+.mf-accordion details {
+  border: 1px solid var(--mf-border);
+  background-color: var(--mf-surface);
+  border-radius: 1.15rem;
+  overflow: clip;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.mf-accordion details[open] {
+  border-color: color-mix(in srgb, var(--mf-accent) 45%, var(--mf-border));
+}
+
+.mf-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.25rem 1.4rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--mf-text);
+  user-select: none;
+}
+
+.mf-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.mf-accordion summary::before {
+  content: "";
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex-shrink: 0;
+  background-color: var(--mf-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.mf-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mf-accordion summary::before {
+    transition: rotate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.mf-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.mf-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mf-accordion details::details-content {
+    transition-property: block-size, content-visibility, display;
+    transition-duration: 0.32s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* ==========================================================================
+   6. Native <dialog> Modal with Top-Layer @starting-style Animation
+   ========================================================================== */
+
+dialog.mf-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(92vw, 34rem);
+  max-height: 90dvh;
+  border: 1px solid var(--mf-border);
+  border-radius: 1.5rem;
+  background-color: var(--mf-surface-elevated);
+  color: var(--mf-text);
+  box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.mf-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.mf-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mf-dialog {
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+dialog.mf-dialog[open]:where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.mf-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mf-dialog[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.mf-dialog[open]:where(:not([data-closing])) {
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+}
+
+dialog.mf-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+@starting-style {
+  dialog.mf-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.mf-dialog,
+  dialog.mf-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* ==========================================================================
+   7. Spotlight Hover Card Border & Ambient Glow
+   ========================================================================== */
+
+.mf-spotlight-card {
+  position: relative;
+  background-color: var(--mf-surface);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-card);
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.mf-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--mf-accent-soft),
+    transparent 65%
+  );
+}
+
+.mf-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.mf-spotlight-card:hover {
+  border-color: color-mix(in srgb, var(--mf-accent) 40%, var(--mf-border));
+}
+
+/* Accessible focus ring across all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--mf-accent);
+  outline-offset: 3px;
+}
