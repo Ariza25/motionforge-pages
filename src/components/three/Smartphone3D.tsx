@@ -207,16 +207,13 @@ export function Smartphone3D({
     const isMobile = size.width < 1024;
 
     // Exact full-bleed viewport half-width so the phone ALWAYS sits cleanly in the opposite half from text
-    const sideOffset = Math.min(1.85, viewport.width * 0.245);
+    const sideOffset = Math.min(1.98, viewport.width * 0.245);
 
     // 4-Act Spatial Zoning (Desktop alternates Right -> Left -> Right -> Left; Mobile sits cleanly Top)
-    // Act 0 (0.00 - 0.25): Text LEFT  | Phone RIGHT (front OLED 3/4)
-    // Act 1 (0.25 - 0.52): Text RIGHT | Phone LEFT  (rear Pro Triple-Camera 180° spin)
-    // Act 2 (0.52 - 0.78): Text LEFT  | Phone RIGHT (5-layer Apple Exploded View!)
-    // Act 3 (0.78 - 1.00): Text RIGHT | Phone LEFT  (reassembled hero titanium showcase)
+    // Scale calibrated (~61% viewport height) so top & bottom NEVER clip near navbar or bottom dock
     let targetX = isMobile ? 0 : sideOffset;
     let targetY = isMobile ? viewport.height * 0.19 : 0.04;
-    let targetScale = isMobile ? 0.56 : 0.94;
+    let targetScale = isMobile ? 0.5 : 0.78;
     let targetRotY = -0.34;
     let targetRotX = 0.05;
     let targetRotZ = -0.04;
@@ -241,25 +238,25 @@ export function Smartphone3D({
     } else if (p < 0.58) {
       const t = (p - 0.48) / 0.1;
       const s = t * t * (3 - 2 * t);
-      targetX = isMobile ? 0 : THREE.MathUtils.lerp(-sideOffset, sideOffset * 0.92, s);
+      targetX = isMobile ? 0 : THREE.MathUtils.lerp(-sideOffset, sideOffset * 0.94, s);
       targetRotY = THREE.MathUtils.lerp(Math.PI - 0.34, Math.PI * 0.64, s);
-      targetRotX = THREE.MathUtils.lerp(0.07, 0.14, s);
-      targetRotZ = THREE.MathUtils.lerp(0.04, -0.06, s);
-      targetScale = isMobile ? 0.52 : 0.88;
+      targetRotX = THREE.MathUtils.lerp(0.07, 0.13, s);
+      targetRotZ = THREE.MathUtils.lerp(0.04, -0.05, s);
+      targetScale = isMobile ? 0.46 : 0.72;
     } else if (p < 0.74) {
-      targetX = isMobile ? 0 : sideOffset * 0.92;
+      targetX = isMobile ? 0 : sideOffset * 0.94;
       targetRotY = Math.PI * 0.6;
       targetRotX = 0.12;
-      targetRotZ = -0.05;
-      targetScale = isMobile ? 0.52 : 0.88;
+      targetRotZ = -0.04;
+      targetScale = isMobile ? 0.46 : 0.72;
     } else if (p < 0.84) {
       const t = (p - 0.74) / 0.1;
       const s = t * t * (3 - 2 * t);
-      targetX = isMobile ? 0 : THREE.MathUtils.lerp(sideOffset * 0.92, -sideOffset, s);
+      targetX = isMobile ? 0 : THREE.MathUtils.lerp(sideOffset * 0.94, -sideOffset, s);
       targetRotY = THREE.MathUtils.lerp(Math.PI * 0.6, Math.PI + 0.38, s);
       targetRotX = THREE.MathUtils.lerp(0.12, 0.04, s);
-      targetRotZ = THREE.MathUtils.lerp(-0.05, 0.03, s);
-      targetScale = THREE.MathUtils.lerp(isMobile ? 0.52 : 0.88, isMobile ? 0.56 : 0.94, s);
+      targetRotZ = THREE.MathUtils.lerp(-0.04, 0.03, s);
+      targetScale = THREE.MathUtils.lerp(isMobile ? 0.46 : 0.72, isMobile ? 0.5 : 0.78, s);
     } else {
       targetX = isMobile ? 0 : -sideOffset;
       targetRotY = Math.PI + 0.38;
@@ -270,8 +267,8 @@ export function Smartphone3D({
     const rawExplode = viewOverride === 'exploded' ? 1 : computeExplodeFactor(p);
     if (viewOverride === 'exploded') {
       targetRotY = targetX >= 0 ? Math.PI * 0.62 : Math.PI * 1.38;
-      targetRotX = 0.13;
-      targetScale = isMobile ? 0.5 : 0.86;
+      targetRotX = 0.12;
+      targetScale = isMobile ? 0.45 : 0.71;
     }
 
     smoothedExplode.current = THREE.MathUtils.damp(
@@ -455,8 +452,8 @@ export function Smartphone3D({
               <meshStandardMaterial color="#171920" metalness={0.45} roughness={0.35} />
             </RoundedBox>
 
-            <mesh ref={chipRef} position={[0.24, 0.52, 0.05]}>
-              <boxGeometry args={[0.56, 0.56, 0.045]} />
+            <mesh ref={chipRef} position={[0, 0.74, 0.08]}>
+              <boxGeometry args={[0.62, 0.62, 0.048]} />
               <meshStandardMaterial
                 map={chipTexture}
                 emissive="#D8B57C"

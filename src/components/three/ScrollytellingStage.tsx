@@ -201,17 +201,17 @@ export function ScrollytellingStage({
         {/* Layer 2: Single Active Editorial Act (Positioned strictly opposite the 3D phone) */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl items-end px-5 pb-24 pt-24 sm:px-8 lg:items-center lg:pb-20">
           <div
-            className={`w-full max-w-[33rem] transition-all duration-300 ${
+            className={`w-full max-w-[30rem] transition-all duration-300 ${
               textOnRight ? 'lg:ml-auto' : 'lg:mr-auto'
             }`}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={chapter.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 <span
                   className="font-mono-code inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] backdrop-blur-md"
@@ -226,11 +226,11 @@ export function ScrollytellingStage({
                 </span>
 
                 {activeChapter === 0 ? (
-                  <h1 className="font-display mt-5 text-3xl font-extrabold leading-[1.03] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+                  <h1 className="font-display mt-5 text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[3.55rem]">
                     {chapter.title}
                   </h1>
                 ) : (
-                  <h2 className="font-display mt-5 text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl lg:text-[3.1rem]">
+                  <h2 className="font-display mt-5 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.15rem]">
                     {chapter.title}
                   </h2>
                 )}

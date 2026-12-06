@@ -67,7 +67,7 @@ export function ImmersiveCanvas({
       <SceneErrorBoundary fallback={<WebGLFallback />}>
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0, 5.85], fov: 36, near: 0.1, far: 40 }}
+          camera={{ position: [0, 0, 6.85], fov: 34, near: 0.1, far: 40 }}
           gl={{
             antialias: true,
             alpha: true,
@@ -138,8 +138,8 @@ export function ImmersiveCanvas({
           )}
 
           <ContactShadows
-            position={[0, -2.15, 0]}
-            opacity={0.38}
+            position={[0, -1.85, 0]}
+            opacity={0.34}
             scale={14}
             blur={2.8}
             far={4.5}

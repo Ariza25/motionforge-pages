@@ -19,7 +19,7 @@
   --mf-glow-1: rgba(223, 196, 152, 0.16);
   --mf-glow-2: rgba(56, 189, 248, 0.12);
 
-  --mf-font-display: 'Syne', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mf-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --mf-font-body: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --mf-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
