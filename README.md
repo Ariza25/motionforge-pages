@@ -11,9 +11,9 @@ Landing page imersiva de alta conversão construída em **React 19 + TypeScript 
   - **Seletor de cores de titânio ao vivo** (Titânio Deserto, Preto, Natural e Azul) com transição suave direto no modelo 3D
   - **Vista Explodida (Exploded View) no Ato 03**: tela Ceramic Shield, chassi de titânio, processador 3nm Pro, bobina MagSafe em cobre, tampa traseira fosca e lentes se separam fisicamente no espaço conforme o usuário rola a página
   - Suporte plug-and-play para substituir por qualquer modelo `.GLB` via `immersive3D.modelUrl`
-- **Palco Split-Stage 3D sem sobreposição** ([ScrollytellingStage.tsx](src/components/three/ScrollytellingStage.tsx)):
-  - Coluna esquerda com narrativa sequencial de 4 atos (`AnimatePresence mode="wait"` — zero sobreposição entre textos) e abas clicáveis por ato
-  - Coluna direita com pedestal 3D dedicado, controles rápidos (`Tela · Câmeras · Exploded`), callouts de hardware no Exploded View e seletor de cores de titânio ao vivo
+- **Palco Full-Bleed 3D sem sobreposição** ([ScrollytellingStage.tsx](src/components/three/ScrollytellingStage.tsx)):
+  - Canvas WebGL 100vw × 100dvh infinito (sem caixas cercando o celular), com o smartphone deslizando suavemente para o lado oposto ao texto a cada ato (`Direita → Esquerda 180° → Direita Exploded → Esquerda Fechamento`)
+  - Transição exclusiva por ato (`AnimatePresence mode="wait"` — zero textos encavalados) e barra flutuante única na base (`01–04` · cores de titânio · botão `Exploded`)
 - **Simulador Instantâneo de Trade-In** ([TradeInCalculator.tsx](src/components/sections/TradeInCalculator.tsx)):
   - Calcula na hora o crédito estimado do celular usado, diferença no Pix e parcelas em 12x, enviando o resumo direto para o modal/WhatsApp
 - **Vitrine Comercial Interativa** ([CatalogSection.tsx](src/components/sections/CatalogSection.tsx)):

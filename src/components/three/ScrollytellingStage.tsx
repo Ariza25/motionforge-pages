@@ -8,10 +8,8 @@ import {
 import {
   ArrowDown,
   ArrowUpRight,
-  Camera,
   Layers,
   ShieldCheck,
-  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -20,7 +18,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useTransform,
 } from 'motion/react';
 import { MagneticButton } from '@/components/motion/MotionPrimitives';
 import type { ViewOverrideMode } from '@/components/three/Smartphone3D';
@@ -40,13 +37,7 @@ interface ScrollytellingStageProps {
   onOpenModal: (preselected?: string) => void;
 }
 
-const CHAPTER_JUMP_RATIOS = [0.02, 0.34, 0.64, 0.92];
-
-const EXPLODED_CALLOUTS = [
-  { label: 'Ceramic Shield + OLED 120Hz', side: 'left', top: '18%' },
-  { label: 'Chip 3nm Pro + MagSafe Cobre', side: 'right', top: '46%' },
-  { label: '3 Lentes Safira 48MP + LiDAR', side: 'left', top: '74%' },
-] as const;
+const CHAPTER_JUMP_RATIOS = [0.02, 0.38, 0.65, 0.92];
 
 export function ScrollytellingStage({
   config,
@@ -64,8 +55,6 @@ export function ScrollytellingStage({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
-
-  const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     progressRef.current = latest;
@@ -90,7 +79,13 @@ export function ScrollytellingStage({
   if (!scene3D?.enabled) return null;
 
   const chapter = scene3D.chapters[activeChapter] ?? scene3D.chapters[0];
-  const isExplodedVisible =
+  // Strictly alternate text side opposite to the 3D smartphone's world X zone:
+  // Act 0 -> Text LEFT  (Phone RIGHT)
+  // Act 1 -> Text RIGHT (Phone LEFT)
+  // Act 2 -> Text LEFT  (Phone RIGHT - Exploded View)
+  // Act 3 -> Text RIGHT (Phone LEFT  - Finale)
+  const textOnRight = activeChapter === 1 || activeChapter === 3;
+  const isExplodedActive =
     viewOverride === 'exploded' || (viewOverride === 'scroll' && activeChapter === 2);
 
   const jumpToChapter = (chapterIndex: number) => {
@@ -104,388 +99,351 @@ export function ScrollytellingStage({
     smoothScrollTo(targetY);
   };
 
-  const handleManualView = (mode: Exclude<ViewOverrideMode, 'scroll'>) => {
-    setViewOverride((current) => (current === mode ? 'scroll' : mode));
-  };
+  if (prefersReduced) {
+    return (
+      <section id="top" className="relative pb-16 pt-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="relative h-[48vh] w-full">
+            <Suspense fallback={null}>
+              <LazyImmersiveCanvas
+                config={config}
+                activeFinish={activeFinish}
+                progressRef={progressRef}
+                viewOverride={viewOverride}
+              />
+            </Suspense>
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {scene3D.chapters.map((ch, idx) => (
+              <article
+                key={ch.id}
+                className="rounded-3xl border p-7"
+                style={{
+                  borderColor: 'var(--mf-border)',
+                  backgroundColor: 'var(--mf-surface)',
+                }}
+              >
+                <p
+                  className="font-mono-code text-xs uppercase tracking-widest"
+                  style={{ color: 'var(--mf-accent)' }}
+                >
+                  {ch.tag}
+                </p>
+                {idx === 0 ? (
+                  <h1 className="font-display mt-3 text-3xl font-bold">{ch.title}</h1>
+                ) : (
+                  <h2 className="font-display mt-3 text-2xl font-bold">{ch.title}</h2>
+                )}
+                <p
+                  className="mt-3 text-sm leading-relaxed"
+                  style={{ color: 'var(--mf-text-muted)' }}
+                >
+                  {ch.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
       id="top"
       ref={containerRef}
-      aria-label="Apresentação 3D interativa do smartphone"
-      className={prefersReduced ? 'relative pb-16 pt-24' : 'relative h-[380vh] w-full'}
+      aria-label="Experiência Scrollytelling 3D em tela cheia"
+      className="relative h-[420vh] w-full"
     >
-      {/* Dedicated Zero-Overlap Split-Stage Viewport */}
-      <div
-        className={
-          prefersReduced
-            ? 'mx-auto max-w-6xl px-5 sm:px-8'
-            : 'sticky top-0 flex min-h-[100dvh] w-full items-center overflow-hidden pt-20 pb-6'
-        }
-      >
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN (6 cols): Strictly Single-Act Editorial Story — ZERO overlap */}
-          <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-6">
-            {/* Inline Chapter Step Tabs (never collides with page edge or copy) */}
-            <div className="mb-5">
-              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Atos da apresentação">
-                {scene3D.chapters.map((ch, idx) => {
-                  const isCurrent = activeChapter === idx;
-                  return (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      onClick={() => jumpToChapter(idx)}
-                      className="font-mono-code cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-all"
-                      style={{
-                        borderColor: isCurrent
-                          ? 'var(--mf-accent)'
-                          : 'var(--mf-border)',
-                        backgroundColor: isCurrent
-                          ? 'var(--mf-accent-soft)'
-                          : 'var(--mf-surface)',
-                        color: isCurrent ? 'var(--mf-accent)' : 'var(--mf-text-muted)',
-                      }}
-                    >
-                      {ch.tag}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Clean Horizontal Scrollytelling Progress Line */}
-              {!prefersReduced && (
+      {/* Full-Bleed Infinite Obsidian Cinema Stage (No boxes around the 3D phone!) */}
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+        {/* Layer 0: Full-Viewport WebGL 3D Canvas */}
+        <div className="absolute inset-0 z-0">
+          <Suspense
+            fallback={
+              <div className="flex h-full w-full items-center justify-center">
                 <div
-                  aria-hidden="true"
-                  className="mt-3 h-[2px] w-full max-w-md overflow-hidden rounded-full"
-                  style={{ backgroundColor: 'var(--mf-border)' }}
-                >
-                  <motion.div
-                    style={{
-                      scaleX: progressScaleX,
-                      transformOrigin: 'left',
-                      backgroundColor: 'var(--mf-accent)',
-                    }}
-                    className="h-full w-full"
-                  />
-                </div>
-              )}
-            </div>
+                  className="h-64 w-64 animate-pulse rounded-full blur-3xl opacity-45"
+                  style={{ background: 'var(--mf-glow-1)' }}
+                />
+              </div>
+            }
+          >
+            <LazyImmersiveCanvas
+              config={config}
+              activeFinish={activeFinish}
+              progressRef={progressRef}
+              viewOverride={viewOverride}
+            />
+          </Suspense>
+        </div>
 
-            {/* Single Active Story Chapter — AnimatePresence mode="wait" guarantees 0% overlap */}
-            <div className="min-h-[300px] sm:min-h-[340px]">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={chapter.id}
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <span
-                    className="font-mono-code inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-                    style={{
-                      borderColor: 'color-mix(in srgb, var(--mf-accent) 42%, var(--mf-border))',
-                      backgroundColor: 'var(--mf-accent-soft)',
-                      color: 'var(--mf-accent)',
-                    }}
-                  >
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    {chapter.eyebrow}
-                  </span>
+        {/* Layer 1: Directional Ambient Contrast Scrim (softly frames the text half without dimming the 3D phone) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500"
+          style={{
+            background: textOnRight
+              ? 'linear-gradient(270deg, rgba(8,8,10,0.88) 0%, rgba(8,8,10,0.58) 42%, rgba(8,8,10,0.0) 68%)'
+              : 'linear-gradient(90deg, rgba(8,8,10,0.88) 0%, rgba(8,8,10,0.58) 42%, rgba(8,8,10,0.0) 68%)',
+          }}
+        />
+        {/* Mobile bottom readability gradient (phone sits cleanly in upper 44% on mobile) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[58%] lg:hidden"
+          style={{
+            background:
+              'linear-gradient(0deg, rgba(8,8,10,0.96) 0%, rgba(8,8,10,0.86) 65%, rgba(8,8,10,0) 100%)',
+          }}
+        />
 
-                  {activeChapter === 0 ? (
-                    <h1 className="font-display mt-4 text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.35rem]">
-                      {chapter.title}
-                    </h1>
-                  ) : (
-                    <h2 className="font-display mt-4 text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-4xl lg:text-[3rem]">
-                      {chapter.title}
-                    </h2>
-                  )}
-
-                  <p
-                    className="mt-4 max-w-xl text-sm leading-relaxed sm:text-base"
-                    style={{ color: 'var(--mf-text-muted)' }}
-                  >
-                    {chapter.description}
-                  </p>
-
-                  {/* Metric + Spec Chips */}
-                  {(chapter.statValue || (chapter.specs && chapter.specs.length > 0)) && (
-                    <div className="mt-5 space-y-3.5">
-                      {chapter.statValue && (
-                        <div
-                          className="inline-flex items-baseline gap-3 rounded-2xl border px-4 py-2.5"
-                          style={{
-                            borderColor: 'var(--mf-border)',
-                            backgroundColor: 'var(--mf-surface)',
-                          }}
-                        >
-                          <span
-                            className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
-                            style={{ color: 'var(--mf-accent)' }}
-                          >
-                            {chapter.statValue}
-                          </span>
-                          {chapter.statLabel && (
-                            <span className="font-mono-code text-[11px] uppercase tracking-wider opacity-75">
-                              {chapter.statLabel}
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {chapter.specs && chapter.specs.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {chapter.specs.map((spec) => (
-                            <span
-                              key={spec}
-                              className="font-mono-code rounded-full border px-3 py-1 text-[11px] font-medium"
-                              style={{
-                                borderColor: 'var(--mf-border)',
-                                backgroundColor: 'var(--mf-surface)',
-                                color: 'var(--mf-text)',
-                              }}
-                            >
-                              {spec}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Clean Action Row */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <MagneticButton
-                      onClick={() => onOpenModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
-                      className="px-6 py-3.5 text-sm sm:text-base"
-                    >
-                      {chapter.ctaLabel || config.hero.primaryCta.label}
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </MagneticButton>
-
-                    {activeChapter < 3 ? (
-                      <MagneticButton
-                        onClick={() => jumpToChapter(activeChapter + 1)}
-                        variant="secondary"
-                        className="px-5 py-3.5 text-sm"
-                      >
-                        Próximo ângulo 3D
-                        <ArrowDown className="h-4 w-4 opacity-75" aria-hidden="true" />
-                      </MagneticButton>
-                    ) : (
-                      <MagneticButton
-                        onClick={() => smoothScrollTo('#simulador-troca')}
-                        variant="secondary"
-                        className="px-5 py-3.5 text-sm"
-                      >
-                        Calcular Trade-In
-                        <ArrowDown className="h-4 w-4 opacity-75" aria-hidden="true" />
-                      </MagneticButton>
-                    )}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Subtle Trust Micro-Bar */}
-            <div
-              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-xs"
-              style={{
-                borderColor: 'var(--mf-border)',
-                color: 'var(--mf-text-muted)',
-              }}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                Estoque pronta entrega hoje
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--mf-accent)' }} aria-hidden="true" />
-                Pagamento na conferência · NF-e
-              </span>
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN (6 cols): Dedicated 3D Showroom Pedestal + Interactive Controls */}
-          <div className="order-1 lg:order-2 lg:col-span-6">
-            <div
-              className="relative flex flex-col overflow-hidden rounded-[2rem] border shadow-2xl"
-              style={{
-                borderColor: 'var(--mf-border)',
-                background:
-                  'radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--mf-accent) 16%, transparent) 0%, var(--mf-surface) 58%, var(--mf-bg) 100%)',
-              }}
-            >
-              {/* Top Stage Bar: Quick Camera View Controls */}
-              <div
-                className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5"
-                style={{ borderColor: 'var(--mf-border)' }}
+        {/* Layer 2: Single Active Editorial Act (Positioned strictly opposite the 3D phone) */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl items-end px-5 pb-24 pt-24 sm:px-8 lg:items-center lg:pb-20">
+          <div
+            className={`w-full max-w-[33rem] transition-all duration-300 ${
+              textOnRight ? 'lg:ml-auto' : 'lg:mr-auto'
+            }`}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={chapter.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span className="font-mono-code inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest opacity-80">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: 'var(--mf-accent)' }}
-                  />
-                  Showroom 3D · {activeFinish.name}
+                <span
+                  className="font-mono-code inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] backdrop-blur-md"
+                  style={{
+                    borderColor: 'color-mix(in srgb, var(--mf-accent) 45%, var(--mf-border))',
+                    backgroundColor: 'color-mix(in srgb, var(--mf-surface) 74%, transparent)',
+                    color: 'var(--mf-accent)',
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {chapter.eyebrow}
                 </span>
 
-                <div className="flex items-center gap-1">
-                  {(
-                    [
-                      { id: 'front', label: 'Tela', icon: Smartphone },
-                      { id: 'cameras', label: 'Câmeras', icon: Camera },
-                      { id: 'exploded', label: 'Exploded', icon: Layers },
-                    ] as const
-                  ).map(({ id, label, icon: ViewIcon }) => {
-                    const active =
-                      viewOverride === id ||
-                      (viewOverride === 'scroll' &&
-                        ((id === 'front' && activeChapter === 0) ||
-                          (id === 'cameras' && (activeChapter === 1 || activeChapter === 3)) ||
-                          (id === 'exploded' && activeChapter === 2)));
+                {activeChapter === 0 ? (
+                  <h1 className="font-display mt-5 text-3xl font-extrabold leading-[1.03] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+                    {chapter.title}
+                  </h1>
+                ) : (
+                  <h2 className="font-display mt-5 text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl lg:text-[3.1rem]">
+                    {chapter.title}
+                  </h2>
+                )}
 
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => handleManualView(id)}
-                        aria-pressed={active}
-                        className="font-mono-code inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors"
-                        style={{
-                          borderColor: active ? 'var(--mf-accent)' : 'var(--mf-border)',
-                          backgroundColor: active
-                            ? 'var(--mf-accent-soft)'
-                            : 'color-mix(in srgb, var(--mf-bg) 60%, transparent)',
-                          color: active ? 'var(--mf-accent)' : 'var(--mf-text-muted)',
-                        }}
-                      >
-                        <ViewIcon className="h-3 w-3" aria-hidden="true" />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Dedicated 3D Canvas Viewport (Zero text collision!) */}
-              <div className="relative h-[320px] w-full sm:h-[410px] lg:h-[500px]">
-                <Suspense
-                  fallback={
-                    <div className="flex h-full w-full items-center justify-center">
-                      <div
-                        className="h-44 w-44 animate-pulse rounded-full blur-3xl opacity-50"
-                        style={{ background: 'var(--mf-glow-1)' }}
-                      />
-                    </div>
-                  }
+                <p
+                  className="mt-4 text-sm leading-relaxed sm:text-base"
+                  style={{ color: 'var(--mf-text-muted)' }}
                 >
-                  <LazyImmersiveCanvas
-                    config={config}
-                    activeFinish={activeFinish}
-                    progressRef={progressRef}
-                    viewOverride={viewOverride}
-                  />
-                </Suspense>
+                  {chapter.description}
+                </p>
 
-                {/* Crisp Floating Hardware Callouts ONLY when Exploded View is active */}
-                <AnimatePresence>
-                  {isExplodedVisible && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 hidden sm:block"
-                    >
-                      {EXPLODED_CALLOUTS.map((callout) => (
-                        <div
-                          key={callout.label}
-                          style={{ top: callout.top }}
-                          className={`absolute ${
-                            callout.side === 'left' ? 'left-4' : 'right-4'
-                          }`}
+                {(chapter.statValue || (chapter.specs && chapter.specs.length > 0)) && (
+                  <div className="mt-5 space-y-3">
+                    {chapter.statValue && (
+                      <div className="inline-flex items-baseline gap-3">
+                        <span
+                          className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl"
+                          style={{ color: 'var(--mf-accent)' }}
                         >
+                          {chapter.statValue}
+                        </span>
+                        {chapter.statLabel && (
+                          <span className="font-mono-code text-[11px] uppercase tracking-wider opacity-75">
+                            {chapter.statLabel}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {chapter.specs && chapter.specs.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {chapter.specs.map((spec) => (
                           <span
-                            className="font-mono-code inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md"
+                            key={spec}
+                            className="font-mono-code rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-md"
                             style={{
-                              borderColor:
-                                'color-mix(in srgb, var(--mf-accent) 45%, var(--mf-border))',
+                              borderColor: 'var(--mf-border)',
                               backgroundColor:
-                                'color-mix(in srgb, var(--mf-bg) 82%, transparent)',
+                                'color-mix(in srgb, var(--mf-surface) 68%, transparent)',
                               color: 'var(--mf-text)',
                             }}
                           >
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: 'var(--mf-accent)' }}
-                            />
-                            {callout.label}
+                            {spec}
                           </span>
-                        </div>
-                      ))}
-                    </motion.div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <MagneticButton
+                    onClick={() => onOpenModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
+                    className="px-6 py-3.5 text-sm sm:text-base"
+                  >
+                    {chapter.ctaLabel || config.hero.primaryCta.label}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </MagneticButton>
+
+                  {activeChapter < 3 ? (
+                    <MagneticButton
+                      onClick={() => jumpToChapter(activeChapter + 1)}
+                      variant="secondary"
+                      className="px-5 py-3.5 text-sm"
+                    >
+                      {activeChapter === 0 ? scene3D.scrollHint : 'Próximo ato'}
+                      <ArrowDown className="h-4 w-4 opacity-75" aria-hidden="true" />
+                    </MagneticButton>
+                  ) : (
+                    <MagneticButton
+                      onClick={() => smoothScrollTo('#simulador-troca')}
+                      variant="secondary"
+                      className="px-5 py-3.5 text-sm"
+                    >
+                      Calcular Trade-In
+                      <ArrowDown className="h-4 w-4 opacity-75" aria-hidden="true" />
+                    </MagneticButton>
                   )}
-                </AnimatePresence>
-              </div>
-
-              {/* Bottom Stage Dock: Live Titanium Color Finish Picker */}
-              <div
-                className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5 sm:px-5"
-                style={{
-                  borderColor: 'var(--mf-border)',
-                  backgroundColor:
-                    'color-mix(in srgb, var(--mf-surface-elevated) 85%, transparent)',
-                }}
-              >
-                <div className="leading-tight">
-                  <p className="font-mono-code text-[10px] uppercase tracking-widest opacity-60">
-                    Acabamento em Titânio
-                  </p>
-                  <p className="text-xs font-bold">{activeFinish.name}</p>
                 </div>
 
-                <div
-                  role="group"
-                  aria-label="Escolher cor do smartphone em 3D"
-                  className="flex items-center gap-2.5"
-                >
-                  {scene3D.finishes.map((finish) => {
-                    const selected = finish.id === activeFinish.id;
-                    return (
-                      <button
-                        key={finish.id}
-                        type="button"
-                        onClick={() => onSelectFinish(finish)}
-                        aria-label={`Cor ${finish.name}`}
-                        aria-pressed={selected}
-                        title={finish.name}
-                        className="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110"
-                      >
-                        {selected && (
-                          <motion.span
-                            layoutId="finish-ring"
-                            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                            className="absolute -inset-1 rounded-full border-2"
-                            style={{ borderColor: 'var(--mf-accent)' }}
-                          />
-                        )}
-                        <span
-                          className="h-5 w-5 rounded-full border border-white/30 shadow-inner"
-                          style={{ backgroundColor: finish.swatch }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+                {activeChapter === 0 && (
+                  <div
+                    className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs"
+                    style={{ color: 'var(--mf-text-muted)' }}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                      Pronta entrega hoje
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck
+                        className="h-3.5 w-3.5"
+                        style={{ color: 'var(--mf-accent)' }}
+                        aria-hidden="true"
+                      />
+                      Pagamento na conferência · NF-e
+                    </span>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
+        </div>
+
+        {/* Layer 3: Single Unified Cinema Control Bar (Bottom Center — Zero Edge Collisions) */}
+        <div
+          className="absolute bottom-5 left-1/2 z-30 flex max-w-[94vw] -translate-x-1/2 items-center gap-3 rounded-full border px-3.5 py-2 shadow-2xl backdrop-blur-xl sm:gap-4 sm:px-5"
+          style={{
+            borderColor: 'var(--mf-border)',
+            backgroundColor: 'color-mix(in srgb, var(--mf-surface-elevated) 82%, transparent)',
+          }}
+        >
+          {/* Chapter Dots + Active Label */}
+          <div
+            role="tablist"
+            aria-label="Atos da apresentação 3D"
+            className="flex items-center gap-1.5"
+          >
+            {scene3D.chapters.map((ch, idx) => {
+              const current = activeChapter === idx;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={current}
+                  aria-label={ch.tag}
+                  title={ch.tag}
+                  onClick={() => jumpToChapter(idx)}
+                  className="flex h-6 cursor-pointer items-center justify-center rounded-full px-1.5 transition-all"
+                  style={{
+                    backgroundColor: current ? 'var(--mf-accent-soft)' : 'transparent',
+                  }}
+                >
+                  <span
+                    className="h-2 rounded-full transition-all duration-300"
+                    style={{
+                      width: current ? '18px' : '7px',
+                      backgroundColor: current ? 'var(--mf-accent)' : 'rgba(255,255,255,0.32)',
+                    }}
+                  />
+                </button>
+              );
+            })}
+            <span className="font-mono-code hidden pl-1 text-[10px] font-semibold uppercase tracking-widest opacity-80 md:inline">
+              {chapter.tag}
+            </span>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="h-4 w-px shrink-0"
+            style={{ backgroundColor: 'var(--mf-border)' }}
+          />
+
+          {/* Live Titanium Color Finish Swatches */}
+          <div
+            role="group"
+            aria-label="Escolher acabamento em titânio"
+            className="flex items-center gap-2"
+          >
+            {scene3D.finishes.map((finish) => {
+              const selected = finish.id === activeFinish.id;
+              return (
+                <button
+                  key={finish.id}
+                  type="button"
+                  onClick={() => onSelectFinish(finish)}
+                  aria-label={finish.name}
+                  aria-pressed={selected}
+                  title={finish.name}
+                  className="relative flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110"
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="cinema-finish-ring"
+                      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                      className="absolute -inset-1 rounded-full border-2"
+                      style={{ borderColor: 'var(--mf-accent)' }}
+                    />
+                  )}
+                  <span
+                    className="h-4 w-4 rounded-full border border-white/30"
+                    style={{ backgroundColor: finish.swatch }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px shrink-0 sm:block"
+            style={{ backgroundColor: 'var(--mf-border)' }}
+          />
+
+          {/* Instant Exploded View Toggle */}
+          <button
+            type="button"
+            onClick={() =>
+              setViewOverride((prev) => (prev === 'exploded' ? 'scroll' : 'exploded'))
+            }
+            aria-pressed={isExplodedActive}
+            className="font-mono-code hidden cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors sm:inline-flex"
+            style={{
+              borderColor: isExplodedActive ? 'var(--mf-accent)' : 'var(--mf-border)',
+              backgroundColor: isExplodedActive ? 'var(--mf-accent-soft)' : 'transparent',
+              color: isExplodedActive ? 'var(--mf-accent)' : 'var(--mf-text-muted)',
+            }}
+          >
+            <Layers className="h-3 w-3" aria-hidden="true" />
+            Exploded
+          </button>
         </div>
       </div>
     </section>
