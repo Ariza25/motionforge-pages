@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       preset:
-        description: 'Slug do preset padrão (ex.: vertice-mobile)'
+        description: 'Slug do preset padrão (ex.: maison-kronos ou vertice-mobile)'
         required: false
-        default: 'vertice-mobile'
+        default: 'maison-kronos'
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       - name: Build static site
         env:
           VITE_BASE_PATH: './'
-          VITE_DEFAULT_PRESET: ${{ inputs.preset || vars.VITE_DEFAULT_PRESET || 'vertice-mobile' }}
+          VITE_DEFAULT_PRESET: ${{ inputs.preset || vars.VITE_DEFAULT_PRESET || 'maison-kronos' }}
         run: npm run build
 
       - name: Upload Pages artifact

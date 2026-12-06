@@ -1,7 +1,7 @@
 export type LayoutMode = 'landing';
 export type MotionPreset = 'kinetic' | 'editorial' | 'snappy';
 export type TypographyPreset = 'sans-tech' | 'editorial-serif' | 'geometric-bold';
-export type SceneArchetype = 'smartphone-pro';
+export type SceneArchetype = 'smartphone-pro' | 'watch-chronograph';
 
 export type IconName =
   | 'sparkles'
@@ -160,6 +160,10 @@ export interface CatalogConfig {
   eyebrow: string;
   title: string;
   subtitle: string;
+  previewKind?: 'phone' | 'watch';
+  ctaLabel?: string;
+  optionUnitLabel?: string;
+  optionPriceStep?: number;
   categoryLabels: {
     lacrado: string;
     seminovo: string;
@@ -255,10 +259,14 @@ export interface SiteConfig {
     title: string;
     subtitle: string;
     submitLabel: string;
+    serviceLabel?: string;
+    extraFieldLabel?: string;
+    extraFieldPlaceholder?: string;
     serviceOptions: string[];
     successTitle: string;
     successMessage: string;
   };
+  interactiveTool?: 'trade-in' | 'watch-bespoke';
   footer: {
     copyright: string;
     note: string;

@@ -87,6 +87,14 @@ export function ScrollytellingStage({
   const textOnRight = activeChapter === 1 || activeChapter === 3;
   const isExplodedActive =
     viewOverride === 'exploded' || (viewOverride === 'scroll' && activeChapter === 2);
+  const isSerif = config.typography === 'editorial-serif';
+  const defaultModalItem = `${config.catalog.products[0]?.name || config.brand.name} (${activeFinish.name})`;
+  const toolAnchor =
+    config.interactiveTool === 'watch-bespoke' ? '#atelier-bespoke' : '#simulador-troca';
+  const toolCtaLabel =
+    config.interactiveTool === 'watch-bespoke'
+      ? 'Personalizar no Atelier'
+      : 'Calcular Trade-In';
 
   const jumpToChapter = (chapterIndex: number) => {
     setViewOverride('scroll');
@@ -226,11 +234,23 @@ export function ScrollytellingStage({
                 </span>
 
                 {activeChapter === 0 ? (
-                  <h1 className="font-display mt-5 text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[3.55rem]">
+                  <h1
+                    className={`font-display mt-5 ${
+                      isSerif
+                        ? 'text-5xl font-semibold leading-[0.98] tracking-[-0.02em] sm:text-6xl lg:text-[4.3rem]'
+                        : 'text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[3.55rem]'
+                    }`}
+                  >
                     {chapter.title}
                   </h1>
                 ) : (
-                  <h2 className="font-display mt-5 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.15rem]">
+                  <h2
+                    className={`font-display mt-5 ${
+                      isSerif
+                        ? 'text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl lg:text-[3.7rem]'
+                        : 'text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.15rem]'
+                    }`}
+                  >
                     {chapter.title}
                   </h2>
                 )}
@@ -283,7 +303,7 @@ export function ScrollytellingStage({
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <MagneticButton
-                    onClick={() => onOpenModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
+                    onClick={() => onOpenModal(defaultModalItem)}
                     className="px-6 py-3.5 text-sm sm:text-base"
                   >
                     {chapter.ctaLabel || config.hero.primaryCta.label}
@@ -301,24 +321,24 @@ export function ScrollytellingStage({
                     </MagneticButton>
                   ) : (
                     <MagneticButton
-                      onClick={() => smoothScrollTo('#simulador-troca')}
+                      onClick={() => smoothScrollTo(toolAnchor)}
                       variant="secondary"
                       className="px-5 py-3.5 text-sm"
                     >
-                      Calcular Trade-In
+                      {toolCtaLabel}
                       <ArrowDown className="h-4 w-4 opacity-75" aria-hidden="true" />
                     </MagneticButton>
                   )}
                 </div>
 
-                {activeChapter === 0 && (
+                {activeChapter === 0 && config.hero.trustBadges.length >= 2 && (
                   <div
                     className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs"
                     style={{ color: 'var(--mf-text-muted)' }}
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                      Pronta entrega hoje
+                      {config.hero.trustBadges[0]}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <ShieldCheck
@@ -326,7 +346,7 @@ export function ScrollytellingStage({
                         style={{ color: 'var(--mf-accent)' }}
                         aria-hidden="true"
                       />
-                      Pagamento na conferência · NF-e
+                      {config.hero.trustBadges[1]}
                     </span>
                   </div>
                 )}

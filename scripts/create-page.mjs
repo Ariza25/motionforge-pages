@@ -7,6 +7,7 @@ const rootDir = path.resolve(__dirname, '..');
 const presetsDir = path.join(rootDir, 'src', 'presets');
 
 const BASE_TEMPLATES = {
+  'maison-kronos': { file: 'maisonKronos.ts', exportName: 'maisonKronosPreset' },
   'vertice-mobile': { file: 'verticeMobile.ts', exportName: 'verticeMobilePreset' },
 };
 

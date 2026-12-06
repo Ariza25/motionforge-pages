@@ -1,8 +1,10 @@
 import type { SiteConfig } from '@/types/siteConfig';
+import { maisonKronosPreset } from './maisonKronos';
 import { verticeMobilePreset } from './verticeMobile';
 // @PRESETS_IMPORTS
 
 export const SITE_PRESETS: SiteConfig[] = [
+  maisonKronosPreset,
   verticeMobilePreset,
   // @PRESETS_LIST
 ];

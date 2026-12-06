@@ -7,6 +7,7 @@ import {
   Smartphone3D,
   type ViewOverrideMode,
 } from '@/components/three/Smartphone3D';
+import { Watch3D } from '@/components/three/Watch3D';
 import type { DeviceFinishOption, SiteConfig } from '@/types/siteConfig';
 
 function SubtleCameraDrift({ reducedMotion }: { reducedMotion: boolean }) {
@@ -118,13 +119,23 @@ export function ImmersiveCanvas({
             </group>
           </Environment>
 
-          <Smartphone3D
-            config={scene3D}
-            activeFinish={activeFinish}
-            progressRef={progressRef}
-            viewOverride={viewOverride}
-            reducedMotion={reducedMotion}
-          />
+          {scene3D.archetype === 'watch-chronograph' ? (
+            <Watch3D
+              config={scene3D}
+              activeFinish={activeFinish}
+              progressRef={progressRef}
+              viewOverride={viewOverride}
+              reducedMotion={reducedMotion}
+            />
+          ) : (
+            <Smartphone3D
+              config={scene3D}
+              activeFinish={activeFinish}
+              progressRef={progressRef}
+              viewOverride={viewOverride}
+              reducedMotion={reducedMotion}
+            />
+          )}
 
           {!reducedMotion && (
             <Sparkles

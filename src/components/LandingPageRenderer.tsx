@@ -13,6 +13,7 @@ import { Navbar } from '@/components/sections/Navbar';
 import { ProcessSection } from '@/components/sections/ProcessSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { TradeInCalculator } from '@/components/sections/TradeInCalculator';
+import { WatchBespokeSection } from '@/components/sections/WatchBespokeSection';
 import { ScrollytellingStage } from '@/components/three/ScrollytellingStage';
 import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
 import { LeadModal } from '@/components/ui/LeadModal';
@@ -33,13 +34,16 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
 
   useEffect(() => {
     applySiteTheme(config);
+    setActiveFinish(config.immersive3D.finishes[0]);
   }, [config]);
 
-  const openModal = (service?: string, tradeIn?: string) => {
+  const openModal = (service?: string, extra?: string) => {
     setSelectedService(service);
-    setSelectedTradeIn(tradeIn ?? '');
+    setSelectedTradeIn(extra ?? '');
     setModalOpen(true);
   };
+
+  const defaultHeroItem = `${config.catalog.products[0]?.name || config.brand.name} (${activeFinish.name})`;
 
   return (
     <div className="relative min-h-dvh">
@@ -48,7 +52,7 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
 
       <Navbar
         config={config}
-        onOpenModal={() => openModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
+        onOpenModal={() => openModal(defaultHeroItem)}
       />
 
       <main>
@@ -61,25 +65,31 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
         {config.marquee && <MarqueeStrip marquee={config.marquee} />}
         <MetricsBand metrics={config.metrics} preset={config.motionPreset} />
         <CatalogSection config={config} onSelectProduct={(item) => openModal(item)} />
-        <TradeInCalculator
-          config={config}
-          onReserveTradeIn={(targetModel, tradeInSummary) =>
-            openModal(targetModel, tradeInSummary)
-          }
-        />
+        {config.interactiveTool === 'watch-bespoke' ? (
+          <WatchBespokeSection
+            config={config}
+            activeFinishName={activeFinish.name}
+            onReserveEdition={(edition, note) => openModal(edition, note)}
+          />
+        ) : (
+          <TradeInCalculator
+            config={config}
+            onReserveTradeIn={(targetModel, tradeInSummary) =>
+              openModal(targetModel, tradeInSummary)
+            }
+          />
+        )}
         <BentoGridSection config={config} />
         <ProcessSection config={config} />
         <TestimonialsSection config={config} />
         <FaqSection config={config} />
         <FinalCtaSection
           config={config}
-          onOpenModal={() => openModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
+          onOpenModal={() => openModal(defaultHeroItem)}
         />
       </main>
 
-      <FloatingWhatsApp
-        onClick={() => openModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
-      />
+      <FloatingWhatsApp onClick={() => openModal(defaultHeroItem)} />
 
       <LeadModal
         config={config}

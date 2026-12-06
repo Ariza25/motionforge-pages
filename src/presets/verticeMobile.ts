@@ -7,6 +7,7 @@ export const verticeMobilePreset: SiteConfig = {
   layoutMode: 'landing',
   motionPreset: 'kinetic',
   typography: 'geometric-bold',
+  interactiveTool: 'trade-in',
   theme: {
     mode: 'dark',
     bg: '#08080A',
@@ -205,6 +206,8 @@ export const verticeMobilePreset: SiteConfig = {
     title: 'Escolha seu modelo, capacidade e feche direto no WhatsApp',
     subtitle:
       'Alterne entre aparelhos lacrados com garantia de fábrica e seminovos revisados em 42 pontos.',
+    previewKind: 'phone',
+    ctaLabel: 'Simular troca / Comprar',
     categoryLabels: {
       lacrado: 'Lacrados · Novo',
       seminovo: 'Seminovos Certificados',
@@ -473,6 +476,9 @@ export const verticeMobilePreset: SiteConfig = {
     title: 'Simular compra ou troca (Trade-In)',
     subtitle: 'Escolha o modelo desejado e informe se vai dar um usado como entrada.',
     submitLabel: 'Gerar simulação para WhatsApp',
+    serviceLabel: 'Aparelho de interesse',
+    extraFieldLabel: 'Vai dar celular usado na troca? (opcional)',
+    extraFieldPlaceholder: 'Ex.: iPhone 14 Pro 256GB · Bateria 89%',
     serviceOptions: [
       'iPhone 16 Pro Max · 256GB (Lacrado)',
       'iPhone 16 Pro · 256GB (Lacrado)',

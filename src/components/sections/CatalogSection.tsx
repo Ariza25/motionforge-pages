@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check, Smartphone } from 'lucide-react';
+import { ArrowUpRight, Check, Clock, Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   MagneticButton,
@@ -20,6 +20,9 @@ const STORAGE_DELTAS: Record<string, number> = {
   '256GB': 0,
   '512GB': 900,
   '1TB': 1950,
+  '38mm': 0,
+  '40mm': 600,
+  '42mm': 1200,
 };
 
 function parseBRL(priceStr: string): number {
@@ -35,9 +38,6 @@ function formatBRL(val: number): string {
   });
 }
 
-/**
- * Sleek visual smartphone miniature inside each catalog card that reacts live to the chosen finish swatch.
- */
 function MiniPhonePreview({ colorHex, brand }: { colorHex: string; brand: string }) {
   const isSamsung = brand.toLowerCase().includes('samsung');
 
@@ -50,7 +50,6 @@ function MiniPhonePreview({ colorHex, brand }: { colorHex: string; brand: string
         background: `radial-gradient(circle at 50% 35%, ${colorHex}40 0%, var(--mf-bg) 78%)`,
       }}
     >
-      {/* Subtle tilted phone silhouette */}
       <div
         className="relative h-28 w-16 rounded-[14px] border-2 shadow-2xl transition-colors duration-300"
         style={{
@@ -96,13 +95,80 @@ function MiniPhonePreview({ colorHex, brand }: { colorHex: string; brand: string
   );
 }
 
+function MiniWatchPreview({ colorHex }: { colorHex: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mb-6 flex h-36 items-center justify-center overflow-hidden rounded-2xl border"
+      style={{
+        borderColor: 'var(--mf-border)',
+        background: `radial-gradient(circle at 50% 42%, ${colorHex}3A 0%, var(--mf-bg) 78%)`,
+      }}
+    >
+      {/* Vertical Bracelet Hint */}
+      <div
+        className="absolute h-32 w-9 rounded-md border opacity-70"
+        style={{
+          borderColor: 'rgba(255,255,255,0.14)',
+          background: 'linear-gradient(180deg, #1b1e1c, #2b2f2d, #1b1e1c)',
+        }}
+      />
+      {/* Beveled Watch Case & Sunburst Dial */}
+      <div
+        className="relative flex h-24 w-24 items-center justify-center rounded-full border-[3.5px] shadow-2xl transition-colors duration-300"
+        style={{
+          borderColor: colorHex,
+          background: `radial-gradient(circle at 38% 35%, ${colorHex}55, #090C0B 72%)`,
+        }}
+      >
+        {/* Inner index ring */}
+        <div className="h-18 w-18 rounded-full border border-dashed border-white/25" />
+        {/* Stylized 10:10 Hands */}
+        <span
+          className="absolute h-6 w-[2px] origin-bottom rounded-full"
+          style={{
+            bottom: '50%',
+            transform: 'rotate(-52deg)',
+            backgroundColor: colorHex,
+          }}
+        />
+        <span
+          className="absolute h-8 w-[1.5px] origin-bottom rounded-full"
+          style={{
+            bottom: '50%',
+            transform: 'rotate(58deg)',
+            backgroundColor: '#FFFFFF',
+          }}
+        />
+        <span
+          className="absolute h-2 w-2 rounded-full"
+          style={{ backgroundColor: colorHex }}
+        />
+        {/* Winding Crown */}
+        <span
+          className="absolute -right-2 h-3.5 w-1.5 rounded-r-sm"
+          style={{ backgroundColor: colorHex }}
+        />
+      </div>
+
+      <span className="font-mono-code absolute bottom-2.5 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-sm">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+        Numerado · COSC
+      </span>
+    </div>
+  );
+}
+
 export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps) {
   const [category, setCategory] = useState<'lacrado' | 'seminovo'>('lacrado');
   const [selectedStorage, setSelectedStorage] = useState<Record<string, string>>({});
   const [selectedSwatch, setSelectedSwatch] = useState<Record<string, string>>({});
 
-  const { id, eyebrow, title, subtitle, categoryLabels, products } = config.catalog;
+  const { id, eyebrow, title, subtitle, categoryLabels, products, previewKind, ctaLabel } =
+    config.catalog;
   const visibleProducts = products.filter((p) => p.category === category);
+  const isWatch = previewKind === 'watch';
+  const isSerif = config.typography === 'editorial-serif';
 
   const getStorage = (productId: string, fallback: string) =>
     selectedStorage[productId] || fallback;
@@ -121,7 +187,13 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
             >
               {eyebrow}
             </p>
-            <h2 className="font-display mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
+            <h2
+              className={`font-display mt-3 tracking-tight ${
+                isSerif
+                  ? 'text-4xl font-semibold leading-[1.06] sm:text-5xl'
+                  : 'text-3xl font-extrabold leading-[1.08] sm:text-4xl'
+              }`}
+            >
               {title}
             </h2>
             <p className="mt-4 text-base leading-relaxed" style={{ color: 'var(--mf-text-muted)' }}>
@@ -131,7 +203,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
 
           <div
             role="group"
-            aria-label="Filtrar categoria de aparelhos"
+            aria-label="Filtrar coleção"
             className="inline-flex self-start rounded-full border p-1 md:self-auto"
             style={{
               borderColor: 'var(--mf-border)',
@@ -153,7 +225,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                 >
                   {active && (
                     <motion.span
-                      layoutId="catalog-category-pill"
+                      layoutId={`catalog-pill-${config.slug}`}
                       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                       className="absolute inset-0 rounded-full"
                       style={{ backgroundColor: 'var(--mf-accent)' }}
@@ -167,7 +239,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
         </div>
 
         <StaggerGroup
-          key={category}
+          key={`${config.slug}-${category}`}
           preset={config.motionPreset}
           className="mt-12 grid gap-6 lg:grid-cols-3"
         >
@@ -184,24 +256,36 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                 ? 0
                 : Math.max(450, currentDelta - baseDelta);
             const dynamicPix = basePrice + extraCost;
-            const dynamicInstallment = Math.ceil((dynamicPix * 1.09) / 12);
+            const dynamicInstallment = Math.ceil((dynamicPix * 1.07) / 12);
 
             return (
               <StaggerItem key={product.id} preset={config.motionPreset}>
                 <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
                   <div>
-                    <MiniPhonePreview colorHex={activeColor} brand={product.brand} />
+                    {isWatch ? (
+                      <MiniWatchPreview colorHex={activeColor} />
+                    ) : (
+                      <MiniPhonePreview colorHex={activeColor} brand={product.brand} />
+                    )}
 
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="font-mono-code inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest"
                         style={{ color: 'var(--mf-text-muted)' }}
                       >
-                        <Smartphone
-                          className="h-3.5 w-3.5"
-                          style={{ color: 'var(--mf-accent)' }}
-                          aria-hidden="true"
-                        />
+                        {isWatch ? (
+                          <Clock
+                            className="h-3.5 w-3.5"
+                            style={{ color: 'var(--mf-accent)' }}
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Smartphone
+                            className="h-3.5 w-3.5"
+                            style={{ color: 'var(--mf-accent)' }}
+                            aria-hidden="true"
+                          />
+                        )}
                         {product.brand}
                       </span>
                       {product.badge && (
@@ -225,7 +309,6 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       {product.name}
                     </h3>
 
-                    {/* Interactive Color Swatches */}
                     <div className="mt-3 flex items-center gap-2.5">
                       <div className="flex items-center gap-1.5">
                         {product.swatchColors.map((hex) => {
@@ -237,7 +320,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                               onClick={() =>
                                 setSelectedSwatch((prev) => ({ ...prev, [product.id]: hex }))
                               }
-                              aria-label={`Selecionar cor ${hex}`}
+                              aria-label={`Selecionar acabamento ${hex}`}
                               aria-pressed={isColorActive}
                               className="h-5 w-5 cursor-pointer rounded-full border transition-transform hover:scale-110"
                               style={{
@@ -254,7 +337,6 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       </span>
                     </div>
 
-                    {/* Interactive Storage Selector */}
                     <div className="mt-5 flex flex-wrap gap-2">
                       {product.storageOptions.map((cap) => {
                         const isCapActive = cap === activeCapacity;
@@ -281,7 +363,6 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       })}
                     </div>
 
-                    {/* Dynamic Price Block */}
                     <div className="mt-6">
                       <p className="font-mono-code text-[11px] uppercase tracking-wider opacity-65">
                         À vista no Pix
@@ -296,7 +377,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                         {formatBRL(dynamicPix)}
                       </motion.p>
                       <p className="mt-1 text-xs font-medium" style={{ color: 'var(--mf-accent)' }}>
-                        ou 12x de {formatBRL(dynamicInstallment)} · aceita usado na troca
+                        ou 12x de {formatBRL(dynamicInstallment)}
                       </p>
                     </div>
 
@@ -323,7 +404,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       variant={product.featured ? 'primary' : 'secondary'}
                       className="w-full px-6 py-3.5 text-sm"
                     >
-                      Simular troca / Comprar
+                      {ctaLabel || 'Simular troca / Comprar'}
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </MagneticButton>
                   </div>

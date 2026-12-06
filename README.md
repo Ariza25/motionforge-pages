@@ -22,9 +22,10 @@ Landing page imersiva de alta conversão construída em **React 19 + TypeScript 
 - **Modal Nativo `<dialog>` com Simulação de Trade-In** ([LeadModal.tsx](src/components/ui/LeadModal.tsx)):
   - Pré-preenche o aparelho, cor ou capacidade escolhida + campo opcional de celular usado na troca, gerando a mensagem pronta para o WhatsApp da loja.
 
-## Deploy ao vivo
+## Nichos 3D publicados ao vivo
 
-- **GitHub Pages:** https://ariza25.github.io/motionforge-pages/
+- **Alta Relojoaria Suíça (`MAISON KRONOS` — padrão):** https://ariza25.github.io/motionforge-pages/
+- **Loja de Celulares Flagship (`VÉRTICE MOBILE`):** https://ariza25.github.io/motionforge-pages/?preset=vertice-mobile
 - **Rodar localmente:**
   ```powershell
   npm install

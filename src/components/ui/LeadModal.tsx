@@ -162,9 +162,10 @@ export function LeadModal({
 
   const buildWhatsAppUrl = () => {
     const cleanPhone = (config.brand.whatsappNumber || '5511999999999').replace(/\D/g, '');
+    const itemLabel = config.modal.serviceLabel || 'Modelo de interesse';
     const text = encodeURIComponent(
-      `Olá ${config.brand.name}! Sou ${name || 'cliente'}.\nAparelho de interesse: ${service}\nWhatsApp: ${contact}${
-        tradeInModel ? `\nAparelho na troca (Trade-In): ${tradeInModel}` : ''
+      `Olá ${config.brand.name}! Sou ${name || 'cliente'}.\n${itemLabel}: ${service}\nWhatsApp: ${contact}${
+        tradeInModel ? `\nDetalhes: ${tradeInModel}` : ''
       }`
     );
     return `https://wa.me/${cleanPhone}?text=${text}`;
@@ -310,7 +311,7 @@ export function LeadModal({
 
             <div>
               <label htmlFor="mf-lead-service" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                Aparelho de interesse
+                {config.modal.serviceLabel || 'Modelo de interesse'}
               </label>
               <select
                 id="mf-lead-service"
@@ -333,14 +334,17 @@ export function LeadModal({
 
             <div>
               <label htmlFor="mf-lead-tradein" className="block text-xs font-semibold uppercase tracking-wider opacity-80">
-                Vai dar celular usado na troca? (opcional)
+                {config.modal.extraFieldLabel || 'Observação / Personalização (opcional)'}
               </label>
               <input
                 id="mf-lead-tradein"
                 type="text"
                 value={tradeInModel}
                 onChange={(e) => setTradeInModel(e.target.value)}
-                placeholder="Ex.: iPhone 14 Pro 256GB · Bateria 89%"
+                placeholder={
+                  config.modal.extraFieldPlaceholder ||
+                  'Ex.: Detalhes do pedido ou preferência de atendimento'
+                }
                 className="mt-1.5 w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors"
                 style={{
                   borderColor: 'var(--mf-border)',
