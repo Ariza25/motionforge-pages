@@ -27,14 +27,23 @@ export function Navbar({ config, onOpenModal }: NavbarProps) {
       data-scrolled={scrolled ? 'true' : 'false'}
       style={{
         backgroundColor: scrolled
-          ? 'color-mix(in srgb, var(--mf-bg) 82%, transparent)'
-          : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--mf-border)' : '1px solid transparent',
+          ? 'color-mix(in srgb, var(--mf-bg) 88%, transparent)'
+          : 'color-mix(in srgb, var(--mf-bg) 68%, transparent)',
+        backdropFilter: 'blur(16px)',
+        borderBottom: scrolled
+          ? '1px solid var(--mf-border)'
+          : '1px solid rgba(255, 255, 255, 0.05)',
       }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 sm:px-8">
-        <a href="#top" className="group inline-flex items-center gap-2.5">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            smoothScrollTo(0);
+          }}
+          className="group inline-flex items-center gap-2.5"
+        >
           <span
             className="flex h-9 w-9 items-center justify-center rounded-xl font-display text-sm font-extrabold tracking-tight transition-transform duration-300 group-hover:rotate-6"
             style={{
@@ -117,7 +126,13 @@ export function Navbar({ config, onOpenModal }: NavbarProps) {
                 <a
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => {
+                    if (item.href.startsWith('#')) {
+                      e.preventDefault();
+                      smoothScrollTo(item.href);
+                    }
+                    setMobileOpen(false);
+                  }}
                   className="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
                   style={{ color: 'var(--mf-text)' }}
                 >

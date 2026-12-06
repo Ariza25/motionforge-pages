@@ -7,16 +7,16 @@
    ========================================================================== */
 
 :root {
-  --mf-bg: #09090b;
-  --mf-surface: #111114;
-  --mf-surface-elevated: #18181d;
+  --mf-bg: #08080a;
+  --mf-surface: #111216;
+  --mf-surface-elevated: #171920;
   --mf-border: rgba(255, 255, 255, 0.1);
-  --mf-text: #f4f4f5;
+  --mf-text: #f5f5f7;
   --mf-text-muted: #a1a1aa;
-  --mf-accent: #d4ff3f;
-  --mf-accent-text: #09090b;
-  --mf-accent-soft: rgba(212, 255, 63, 0.14);
-  --mf-glow-1: rgba(212, 255, 63, 0.18);
+  --mf-accent: #dfc498;
+  --mf-accent-text: #08080a;
+  --mf-accent-soft: rgba(223, 196, 152, 0.14);
+  --mf-glow-1: rgba(223, 196, 152, 0.16);
   --mf-glow-2: rgba(56, 189, 248, 0.12);
 
   --mf-font-display: 'Syne', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -146,32 +146,7 @@ body {
 }
 
 /* ==========================================================================
-   3. Progressive CSS View-Timeline Subtle Scale (Scroll-Driven Enhancement)
-   ========================================================================== */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes mf-view-rise {
-      from {
-        opacity: 0.35;
-        transform: translateY(24px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .mf-view-enhance {
-      animation: mf-view-rise auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-  }
-}
-
-/* ==========================================================================
-   4. Infinite GPU-Accelerated Marquee
+   3. Infinite GPU-Accelerated Marquee
    ========================================================================== */
 
 @keyframes mf-marquee-scroll {

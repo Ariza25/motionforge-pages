@@ -54,7 +54,7 @@ export function BentoGridSection({ config }: BentoGridSectionProps) {
 
             return (
               <StaggerItem key={item.id} preset={config.motionPreset} className={spanClass}>
-                <SpotlightCard className="mf-view-enhance flex h-full flex-col justify-between p-6 sm:p-7">
+                <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <span

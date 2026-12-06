@@ -33,10 +33,17 @@ interface LeadModalProps {
   config: SiteConfig;
   open: boolean;
   preselectedService?: string;
+  preselectedTradeIn?: string;
   onClose: () => void;
 }
 
-export function LeadModal({ config, open, preselectedService, onClose }: LeadModalProps) {
+export function LeadModal({
+  config,
+  open,
+  preselectedService,
+  preselectedTradeIn,
+  onClose,
+}: LeadModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [name, setName] = useState('');
@@ -44,7 +51,7 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
   const [service, setService] = useState(
     preselectedService || config.modal.serviceOptions[0] || ''
   );
-  const [tradeInModel, setTradeInModel] = useState('');
+  const [tradeInModel, setTradeInModel] = useState(preselectedTradeIn || '');
   const [submitted, setSubmitted] = useState(false);
 
   const options = preselectedService && !config.modal.serviceOptions.includes(preselectedService)
@@ -54,6 +61,12 @@ export function LeadModal({ config, open, preselectedService, onClose }: LeadMod
   useEffect(() => {
     setService(preselectedService || config.modal.serviceOptions[0] || '');
   }, [preselectedService, config.slug, config.modal.serviceOptions]);
+
+  useEffect(() => {
+    if (preselectedTradeIn !== undefined) {
+      setTradeInModel(preselectedTradeIn);
+    }
+  }, [preselectedTradeIn]);
 
   const animatedClose = async () => {
     const dialog = dialogRef.current;

@@ -36,10 +36,10 @@ export const verticeMobilePreset: SiteConfig = {
     instagramHandle: '@verticemobile',
   },
   navigation: [
-    { label: 'Explorar 3D', href: '#top' },
+    { label: 'Showroom 3D', href: '#top' },
     { label: 'Catálogo', href: '#catalogo' },
+    { label: 'Simulador Troca', href: '#simulador-troca' },
     { label: 'Diferenciais', href: '#diferenciais' },
-    { label: 'Trade-In', href: '#troca' },
     { label: 'Dúvidas', href: '#faq' },
   ],
   immersive3D: {

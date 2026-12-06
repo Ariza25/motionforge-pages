@@ -12,7 +12,9 @@ import { MetricsBand } from '@/components/sections/MetricsBand';
 import { Navbar } from '@/components/sections/Navbar';
 import { ProcessSection } from '@/components/sections/ProcessSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
+import { TradeInCalculator } from '@/components/sections/TradeInCalculator';
 import { ScrollytellingStage } from '@/components/three/ScrollytellingStage';
+import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
 import { LeadModal } from '@/components/ui/LeadModal';
 import { applySiteTheme } from '@/lib/themeEngine';
 import type { DeviceFinishOption, SiteConfig } from '@/types/siteConfig';
@@ -24,6 +26,7 @@ interface LandingPageRendererProps {
 export function LandingPageRenderer({ config }: LandingPageRendererProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
+  const [selectedTradeIn, setSelectedTradeIn] = useState<string>('');
   const [activeFinish, setActiveFinish] = useState<DeviceFinishOption>(
     config.immersive3D.finishes[0]
   );
@@ -32,8 +35,9 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
     applySiteTheme(config);
   }, [config]);
 
-  const openModal = (service?: string) => {
+  const openModal = (service?: string, tradeIn?: string) => {
     setSelectedService(service);
+    setSelectedTradeIn(tradeIn ?? '');
     setModalOpen(true);
   };
 
@@ -52,11 +56,17 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
           config={config}
           activeFinish={activeFinish}
           onSelectFinish={setActiveFinish}
-          onOpenModal={openModal}
+          onOpenModal={(item) => openModal(item)}
         />
         {config.marquee && <MarqueeStrip marquee={config.marquee} />}
         <MetricsBand metrics={config.metrics} preset={config.motionPreset} />
         <CatalogSection config={config} onSelectProduct={(item) => openModal(item)} />
+        <TradeInCalculator
+          config={config}
+          onReserveTradeIn={(targetModel, tradeInSummary) =>
+            openModal(targetModel, tradeInSummary)
+          }
+        />
         <BentoGridSection config={config} />
         <ProcessSection config={config} />
         <TestimonialsSection config={config} />
@@ -67,10 +77,15 @@ export function LandingPageRenderer({ config }: LandingPageRendererProps) {
         />
       </main>
 
+      <FloatingWhatsApp
+        onClick={() => openModal(`iPhone 16 Pro Max (${activeFinish.name})`)}
+      />
+
       <LeadModal
         config={config}
         open={modalOpen}
         preselectedService={selectedService}
+        preselectedTradeIn={selectedTradeIn}
         onClose={() => setModalOpen(false)}
       />
     </div>

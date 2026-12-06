@@ -15,15 +15,100 @@ interface CatalogSectionProps {
   onSelectProduct: (selectionLabel: string) => void;
 }
 
+const STORAGE_DELTAS: Record<string, number> = {
+  '128GB': 0,
+  '256GB': 0,
+  '512GB': 900,
+  '1TB': 1950,
+};
+
+function parseBRL(priceStr: string): number {
+  const digits = priceStr.replace(/\D/g, '');
+  return Number(digits) || 0;
+}
+
+function formatBRL(val: number): string {
+  return val.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    maximumFractionDigits: 0,
+  });
+}
+
+/**
+ * Sleek visual smartphone miniature inside each catalog card that reacts live to the chosen finish swatch.
+ */
+function MiniPhonePreview({ colorHex, brand }: { colorHex: string; brand: string }) {
+  const isSamsung = brand.toLowerCase().includes('samsung');
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mb-6 flex h-36 items-center justify-center overflow-hidden rounded-2xl border"
+      style={{
+        borderColor: 'var(--mf-border)',
+        background: `radial-gradient(circle at 50% 35%, ${colorHex}40 0%, var(--mf-bg) 78%)`,
+      }}
+    >
+      {/* Subtle tilted phone silhouette */}
+      <div
+        className="relative h-28 w-16 rounded-[14px] border-2 shadow-2xl transition-colors duration-300"
+        style={{
+          borderColor: colorHex,
+          background: `linear-gradient(145deg, ${colorHex}88, #121318 72%)`,
+        }}
+      >
+        {isSamsung ? (
+          <div className="absolute left-2 top-2.5 flex flex-col gap-1.5">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="h-3 w-3 rounded-full border bg-[#0A0F1E]"
+                style={{ borderColor: colorHex }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className="absolute left-1.5 top-1.5 grid h-8 w-8 grid-cols-2 place-items-center rounded-lg border p-1"
+            style={{
+              borderColor: 'rgba(255,255,255,0.16)',
+              backgroundColor: 'rgba(0,0,0,0.38)',
+            }}
+          >
+            <span className="h-2.5 w-2.5 rounded-full border border-white/35 bg-[#0C172E]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-100/80" />
+            <span className="h-2.5 w-2.5 rounded-full border border-white/35 bg-[#0C172E]" />
+            <span className="h-2.5 w-2.5 rounded-full border border-white/35 bg-[#0C172E]" />
+          </div>
+        )}
+        <div
+          className="absolute bottom-3 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border opacity-55"
+          style={{ borderColor: colorHex }}
+        />
+      </div>
+
+      <span className="font-mono-code absolute bottom-2.5 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 backdrop-blur-sm">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        Pronta entrega
+      </span>
+    </div>
+  );
+}
+
 export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps) {
   const [category, setCategory] = useState<'lacrado' | 'seminovo'>('lacrado');
   const [selectedStorage, setSelectedStorage] = useState<Record<string, string>>({});
+  const [selectedSwatch, setSelectedSwatch] = useState<Record<string, string>>({});
 
   const { id, eyebrow, title, subtitle, categoryLabels, products } = config.catalog;
   const visibleProducts = products.filter((p) => p.category === category);
 
   const getStorage = (productId: string, fallback: string) =>
     selectedStorage[productId] || fallback;
+
+  const getSwatch = (productId: string, fallback: string) =>
+    selectedSwatch[productId] || fallback;
 
   return (
     <section id={id} className="py-20 sm:py-28">
@@ -44,7 +129,6 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
             </p>
           </Reveal>
 
-          {/* Animated spring toggle: Lacrados vs Seminovos Certificados */}
           <div
             role="group"
             aria-label="Filtrar categoria de aparelhos"
@@ -88,17 +172,36 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
           className="mt-12 grid gap-6 lg:grid-cols-3"
         >
           {visibleProducts.map((product) => {
-            const activeCapacity = getStorage(product.id, product.storageOptions[0]);
+            const baseStorage = product.storageOptions[0];
+            const activeCapacity = getStorage(product.id, baseStorage);
+            const activeColor = getSwatch(product.id, product.swatchColors[0]);
+
+            const basePrice = parseBRL(product.pricePix);
+            const baseDelta = STORAGE_DELTAS[baseStorage] ?? 0;
+            const currentDelta = STORAGE_DELTAS[activeCapacity] ?? 0;
+            const extraCost =
+              activeCapacity === baseStorage
+                ? 0
+                : Math.max(450, currentDelta - baseDelta);
+            const dynamicPix = basePrice + extraCost;
+            const dynamicInstallment = Math.ceil((dynamicPix * 1.09) / 12);
+
             return (
               <StaggerItem key={product.id} preset={config.motionPreset}>
-                <SpotlightCard className="flex h-full flex-col justify-between p-7 sm:p-8">
+                <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
                   <div>
+                    <MiniPhonePreview colorHex={activeColor} brand={product.brand} />
+
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="font-mono-code inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest"
                         style={{ color: 'var(--mf-text-muted)' }}
                       >
-                        <Smartphone className="h-3.5 w-3.5" style={{ color: 'var(--mf-accent)' }} aria-hidden="true" />
+                        <Smartphone
+                          className="h-3.5 w-3.5"
+                          style={{ color: 'var(--mf-accent)' }}
+                          aria-hidden="true"
+                        />
                         {product.brand}
                       </span>
                       {product.badge && (
@@ -122,23 +225,36 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       {product.name}
                     </h3>
 
-                    {/* Available Swatches */}
-                    <div className="mt-3 flex items-center gap-2">
-                      <div className="flex items-center gap-1.5" aria-hidden="true">
-                        {product.swatchColors.map((hex) => (
-                          <span
-                            key={hex}
-                            className="h-3.5 w-3.5 rounded-full border border-white/25"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
+                    {/* Interactive Color Swatches */}
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <div className="flex items-center gap-1.5">
+                        {product.swatchColors.map((hex) => {
+                          const isColorActive = hex === activeColor;
+                          return (
+                            <button
+                              key={hex}
+                              type="button"
+                              onClick={() =>
+                                setSelectedSwatch((prev) => ({ ...prev, [product.id]: hex }))
+                              }
+                              aria-label={`Selecionar cor ${hex}`}
+                              aria-pressed={isColorActive}
+                              className="h-5 w-5 cursor-pointer rounded-full border transition-transform hover:scale-110"
+                              style={{
+                                backgroundColor: hex,
+                                borderColor: isColorActive ? 'var(--mf-accent)' : 'rgba(255,255,255,0.28)',
+                                boxShadow: isColorActive ? '0 0 0 2px var(--mf-accent)' : 'none',
+                              }}
+                            />
+                          );
+                        })}
                       </div>
                       <span className="text-xs" style={{ color: 'var(--mf-text-muted)' }}>
                         {product.finishHint}
                       </span>
                     </div>
 
-                    {/* Interactive Storage Capacity Selector */}
+                    {/* Interactive Storage Selector */}
                     <div className="mt-5 flex flex-wrap gap-2">
                       {product.storageOptions.map((cap) => {
                         const isCapActive = cap === activeCapacity;
@@ -165,16 +281,22 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                       })}
                     </div>
 
-                    {/* Price Block */}
+                    {/* Dynamic Price Block */}
                     <div className="mt-6">
                       <p className="font-mono-code text-[11px] uppercase tracking-wider opacity-65">
                         À vista no Pix
                       </p>
-                      <p className="font-display mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                        {product.pricePix}
-                      </p>
+                      <motion.p
+                        key={`${product.id}-${activeCapacity}`}
+                        initial={{ opacity: 0.4, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="font-display mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl"
+                      >
+                        {formatBRL(dynamicPix)}
+                      </motion.p>
                       <p className="mt-1 text-xs font-medium" style={{ color: 'var(--mf-accent)' }}>
-                        {product.priceInstallment}
+                        ou 12x de {formatBRL(dynamicInstallment)} · aceita usado na troca
                       </p>
                     </div>
 
@@ -195,7 +317,7 @@ export function CatalogSection({ config, onSelectProduct }: CatalogSectionProps)
                     </ul>
                   </div>
 
-                  <div className="mt-8">
+                  <div className="mt-7">
                     <MagneticButton
                       onClick={() => onSelectProduct(`${product.name} · ${activeCapacity}`)}
                       variant={product.featured ? 'primary' : 'secondary'}
